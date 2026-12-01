@@ -1,6 +1,6 @@
 title: "pstackの設計図 ── 手順・スキル・原則がつながる仕組み"
-summary: "【作成中】pstackの機能地図から、プレイブック・スキル・原則の関係を読み解く。Claude Codeで行った図書返却の修正・検証・比較の実測と、並行試作・並行PRの手順を通じて、依頼から引き渡しまでを追う。"
-topics: ["pstack", "cursor", "claudecode", "ai", "softwareengineering"]
+summary: "pstackの機能地図から、プレイブック・スキル・原則の関係を読み解く。Claude Codeで実演した図書返却の修正と対照比較、展示会案内の並行試作、CLIの並行PRを通じて、依頼から検証・引き渡しまでを追う。"
+topics: ["pstack", "cursor", "claudecode", "ai", "ソフトウェア開発"]
 published: true
 price: 0
 chapters:

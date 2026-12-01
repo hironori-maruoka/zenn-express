@@ -4,7 +4,7 @@ title: "同じ仕事をpstackなしで頼む"
 
 **機能地図**　「依頼から完了まで」と、通常の個別指示との比較
 
-[第8章](./library-return-fix)の図書返却では、pstackのBug fixプレイブックを使って二重加算を直しました。同じ依頼をpstackを読み込まないClaude Codeに渡すと、同じ修正と検証ができるでしょうか。今回、**どちらも初期版で失敗するテストを書き、同じ条件を満たす修正を作りました。** pstackを使った回には、手順と判断原則をどこから得たかも残りました。
+[第8章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)の図書返却では、pstackのBug fixプレイブックを使って二重加算を直しました。同じ依頼をpstackを読み込まないClaude Codeに渡すと、同じ修正と検証ができるでしょうか。今回、**どちらも初期版で失敗するテストを書き、同じ条件を満たす修正を作りました。** pstackを使った回には、手順と判断原則をどこから得たかも残りました。
 
 ## 最初にそろえた条件
 
@@ -35,7 +35,7 @@ title: "同じ仕事をpstackなしで頼む"
 
 CLIの安全確認で実行されなかったBash操作が、比較の両側に3件ずつありました。どちらも、テストの出力を別コマンドで絞り込む例などが止まり、`node --test` の結果を直接読む方法に切り替えました。初回のCRLF対照側では6件の操作が止まり、先に実装を編集し、初期版を別に取り出してから失敗を測りました。対照側の2回では、編集と最初の失敗観測の順序が異なりました。
 
-同じ外部検証を3つの作業フォルダーに当てると、初期版はAの二度目で在庫12冊・更新2件となり、終了1。pstack側とLF対照側は終了0でした。外部検証は両回のコードから外に置いておき、在庫、受信した貸出ID、貸出の返却状態、更新記録を照合しました。この比較の検証はローカルHTTPまでです。[前章](./library-return-verification)のブラウザーによる独立検証は、pstack側の修正版を使った別の実行です。
+同じ外部検証を3つの作業フォルダーに当てると、初期版はAの二度目で在庫12冊・更新2件となり、終了1。pstack側とLF対照側は終了0でした。外部検証は両回のコードから外に置いておき、在庫、受信した貸出ID、貸出の返却状態、更新記録を照合しました。この比較の検証はローカルHTTPまでです。[前章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-verification)のブラウザーによる独立検証は、pstack側の修正版を使った別の実行です。
 
 CRLF対照側の初回も同じ検証に通りました。以下は初回を含めた外部検証の終了コードです。
 
@@ -48,7 +48,7 @@ VERIFIER_EXIT control-crlf 0
 
 :::details 追試用の対照側の起動とテスト
 
-[第8章](./library-return-fix)の初期コミットを含む教材リポジトリから、まだ存在しない作業フォルダーへクローンします。`baseline_sha` に、自分が第8章で作った初期コミットのSHAを指定します。この本の実演で使った値は章の冒頭の表にあります。
+[第8章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)の初期コミットを含む教材リポジトリから、まだ存在しない作業フォルダーへクローンします。`baseline_sha` に、自分が第8章で作った初期コミットのSHAを指定します。この本の実演で使った値は章の冒頭の表にあります。
 
 ```bash
 starter=/path/to/library-return
@@ -65,9 +65,9 @@ git show HEAD:server.mjs | cmp - server.mjs
 git show HEAD:index.html | cmp - index.html
 ```
 
-現在のSHAが `baseline_sha` と一致し、追跡ファイルが `index.html` と `server.mjs` の2件と確認します。作業差分がなく、`cmp` から差分が出ない状態から始めます。pstack側も同じ初期状態から、[第8章の起動例](./library-return-fix)で用意します。
+現在のSHAが `baseline_sha` と一致し、追跡ファイルが `index.html` と `server.mjs` の2件と確認します。作業差分がなく、`cmp` から差分が出ない状態から始めます。pstack側も同じ初期状態から、[第8章の起動例](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)で用意します。
 
-`prompt` に第8章の依頼文を一行で入れ、[付録A](./quick-setup)の認証とNode.jsの確認を済ませたシェルで起動します。この例は対照側のコマンドです。
+`prompt` に第8章の依頼文を一行で入れ、[付録A](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup)の認証とNode.jsの確認を済ませたシェルで起動します。この例は対照側のコマンドです。
 
 ```bash
 prompt='第8章に示した依頼文全体をここに入れる'
@@ -185,4 +185,4 @@ PSTACK_SAMPLE_PORT=0 node server.mjs
 
 両回とも、人が再送の操作順、期待値、テストと停止地点を指定しました。pstack側では「使うプレイブックと判断原則のファイルを探す」工程を `/pstack:poteto-mode` に預けられました。今回の対照側は、それらのファイルなしでも、この依頼に必要なテストを組み立てました。結果はこの教材と、この条件で観測した試行の範囲です。
 
-自分の仕事で試すなら、最初に「期待する成果」「受け取り時の確認」「どこで止めるか」を書きます。手順の説明が毎回同じになる部分はpstackのプレイブックやプロジェクトのスキルに預ける候補になります。[次章](./exhibition-arena)では、最初から二つの試作を並行で作り、同じ採点基準で候補を選びます。
+自分の仕事で試すなら、最初に「期待する成果」「受け取り時の確認」「どこで止めるか」を書きます。手順の説明が毎回同じになる部分はpstackのプレイブックやプロジェクトのスキルに預ける候補になります。[次章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/exhibition-arena)では、最初から二つの試作を並行で作り、同じ採点基準で候補を選びます。

@@ -2,7 +2,7 @@
 title: "検証 ── テスト・実操作・計測・形式検証"
 ---
 
-**[機能地図](./pstack-map)で扱う場所**　「実測・実動作・形式検証」「検証」「分担・検証・長時間作業」
+**[機能地図](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map)で扱う場所**　「実測・実動作・形式検証」「検証」「分担・検証・長時間作業」
 
 「同じ貸出の返却を再送しても在庫が増えない」という要求は、どこを見れば達成したと分かるでしょうか。テストは選んだ入力を繰り返し確かめ、実操作は稼働するアプリが利用者に返す結果を見せます。速さの主張には条件をそろえた計測が要り、並行実行の順序に関する主張には、調べる性質と範囲を指定した形式検証が役立ちます。事例は理論編の想定です。 [公式の検証ガイド][guide]
 
@@ -40,7 +40,7 @@ Aの最初の返却とBの返却で1冊ずつ増え、Aの再送では増えな�
 
 保守で見つかった機能説明や操作用スクリプトのずれは、実操作で確かめた修正を一つのPRにまとめます。アプリ自体の不具合は製品側の修正事項として報告します。結果は `clean`（全機能を確かめて変更なし）、`changed`（確認済みの修正あり）、`blocked`（必要な確認や修正の引き渡しを完了できず）です。たとえば特定の権限が要る操作に到達できない場合、試した経路と足りない前提を記録します。 [保守スキルの定義][maintain-verification-skill]
 
-CursorでShippingを行う場合、マージ前に、実装していないCursor Cloud Agentが、PRの変更全体が入る前の基準コミットとPRの先端コミット（head）を、利用者と同じ操作手順で比較します。判定はそのPRに残します。Claude Codeの対応表では、クラウド指定の担当は独立したworktreeで動かし、対象のブランチやコミットを指定します。クラウド環境そのものを必要とする工程は省略し、理由を報告します。図書返却を別担当が実画面で確認する例は[第9章](./library-return-verification)、PRでの担当や引き渡しは[第6章](./delegation-and-handoff)で扱います。 [Shippingの独立検証][shipping] · [Claude Codeアダプター][claude]
+CursorでShippingを行う場合、マージ前に、実装していないCursor Cloud Agentが、PRの変更全体が入る前の基準コミットとPRの先端コミット（head）を、利用者と同じ操作手順で比較します。判定はそのPRに残します。Claude Codeの対応表では、クラウド指定の担当は独立したworktreeで動かし、対象のブランチやコミットを指定します。クラウド環境そのものを必要とする工程は省略し、理由を報告します。図書返却を別担当が実画面で確認する例は[第9章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-verification)、PRでの担当や引き渡しは[第6章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff)で扱います。 [Shippingの独立検証][shipping] · [Claude Codeアダプター][claude]
 
 ## 計測では、差が意味することまで確かめる
 
@@ -92,7 +92,7 @@ TLCが元の設定で数えた状態数が500を超えると、図は違反に�
 | [Test Behavior, Not Implementation][test-behavior-not-implementation] | 公開された入口から見える値、状態、副作用を確かめているか。 |
 | [Explain the Number][explain-the-number] | 採否が変わる条件と計測のばらつきの目安を実行前に決めたか。何が値を制限し、測り直しても同じ判断になるか。 |
 
-次章の[分担と引き渡し](./delegation-and-handoff)では、この証拠が誰から誰へ渡り、どの状態まで進めたときに仕事を引き取れるかを見ます。
+次章の[分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff)では、この証拠が誰から誰へ渡り、どの状態まで進めたときに仕事を引き取れるかを見ます。
 
 [guide]: https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/06-verify-and-ship.md
 [finish]: https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/06-verify-and-ship.md#state-the-finish-condition-up-front

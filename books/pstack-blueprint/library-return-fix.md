@@ -4,7 +4,7 @@ title: "図書返却の二重処理を再現して直す"
 
 **機能地図**　「依頼から完了まで」「開発・改善」「設計」
 
-既存の操作が期待と違い、同じ入力で再現できるなら、[機能地図](./pstack-map)の「開発・改善」にある Bug fix が候補です。「依頼から完了まで」の入口 `/pstack:poteto-mode` に症状と合格条件を渡します。依頼文は修正前に失敗し、修正後に通るテストを求めました。「設計」の冪等性は、受信を記録しながら在庫更新を一度に抑える判断に現れます。
+既存の操作が期待と違い、同じ入力で再現できるなら、[機能地図](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map)の「開発・改善」にある Bug fix が候補です。「依頼から完了まで」の入口 `/pstack:poteto-mode` に症状と合格条件を渡します。依頼文は修正前に失敗し、修正後に通るテストを求めました。「設計」の冪等性は、受信を記録しながら在庫更新を一度に抑える判断に現れます。
 
 ## 同じ貸出を二度返すと在庫が増えすぎる
 
@@ -297,7 +297,7 @@ try {
 
 ## pstackへの依頼
 
-この実演では、WSLのUbuntu 24.04でClaude Code 2.1.332を起動し、公式pstack v0.15.49のClaude Code用プラグインを読み込みました。認証はClaude Pro、主担当はSonnet 5.5、テストの実行はNode.js 24.11.0です。プラグインの配置と起動方法は[付録A](./quick-setup)で確認できます。修正前の教材を置いたフォルダーで、Claude Code CLIの引数に `/pstack:poteto-mode` と次の依頼を一続きで渡しました。
+この実演では、WSLのUbuntu 24.04でClaude Code 2.1.332を起動し、公式pstack v0.15.49のClaude Code用プラグインを読み込みました。認証はClaude Pro、主担当はSonnet 5.5、テストの実行はNode.js 24.11.0です。プラグインの配置と起動方法は[付録A](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup)で確認できます。修正前の教材を置いたフォルダーで、Claude Code CLIの引数に `/pstack:poteto-mode` と次の依頼を一続きで渡しました。
 
 > 同じ貸出の返却を再送しても、その貸出による在庫の増加が一度だけになるようにしてください。初期在庫は10冊です。貸出A（L-101）、A、貸出B（L-102）、Aと順に送ると、在庫は11、11、12、12冊になり、要求は4件、在庫更新は各貸出1件になります。初期化後にBだけを返すと11冊になります。修正前に失敗し、修正後に通るテストと、変更の理由を示す証拠を残してください。作業をローカルの修正と検証までに区切り、コミット・PR・外部への送信は行わないでください。
 
@@ -317,7 +317,7 @@ git status --short
 
 `git status --short` に表示がなければ、最初の状態が記録できています。
 
-次に、Claude Codeを実行するのと同じLinuxのログインシェルで認証とNode.jsを確認します。この実演では通常の設定で認証がなく、サブスクリプションでサインイン済みの専用CLI設定を選びました。設定先を切り替えている場合は[付録A](./quick-setup)に沿ってサインイン時と同じ設定を選び、`loggedIn` が `true`、`authMethod` が `claude.ai` であることを確かめます。
+次に、Claude Codeを実行するのと同じLinuxのログインシェルで認証とNode.jsを確認します。この実演では通常の設定で認証がなく、サブスクリプションでサインイン済みの専用CLI設定を選びました。設定先を切り替えている場合は[付録A](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup)に沿ってサインイン時と同じ設定を選び、`loggedIn` が `true`、`authMethod` が `claude.ai` であることを確かめます。
 
 ```bash
 claude auth status --json
@@ -433,6 +433,6 @@ node --test（編集後） pass 2 / fail 0
 
 ## 自分の不具合に当てはめる
 
-修正したい挙動を一連の操作で再現できるなら、症状と合格条件を渡し、Bug fixの経路を確かめます。原因や再現条件の調査を依頼する段階では、[調査の手順](./investigation)を使います。依頼文の初期状態、入力順、期待値、維持する通常動作を自分の事例に置き換えます。修正前の失敗を残し、同じテストと別の検証で修正後を確かめます。ローカル・実画面・PRのどこまで任せるかも依頼に書きます。
+修正したい挙動を一連の操作で再現できるなら、症状と合格条件を渡し、Bug fixの経路を確かめます。原因や再現条件の調査を依頼する段階では、[調査の手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/investigation)を使います。依頼文の初期状態、入力順、期待値、維持する通常動作を自分の事例に置き換えます。修正前の失敗を残し、同じテストと別の検証で修正後を確かめます。ローカル・実画面・PRのどこまで任せるかも依頼に書きます。
 
-次は[別担当による実画面検証](./library-return-verification)に進みます。
+次は[別担当による実画面検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-verification)に進みます。

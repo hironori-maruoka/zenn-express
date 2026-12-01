@@ -205,15 +205,15 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 
 | 地図の領域 | 何が分かるか | 本書の入口 |
 | --- | --- | --- |
-| 依頼から完了まで | 目的と合格条件を、作業リスト、実行、証拠へどうつなげるか | [依頼の入口](./poteto-mode) |
-| 22のプレイブック | 調査・診断、開発・改善、スキル開発、PR・出荷、長時間・引き継ぎの仕事をどの順序で進めるか | [機能索引](./function-index)、[分担と引き渡し](./delegation-and-handoff) |
-| 35の機能スキル | 依頼を整え、調査し、設計・試作・レビューし、実装と文章を整え、実動作を検証し、運用を改善するための手段 | [機能索引](./function-index)、[検証](./verification) |
-| 24の原則 | 方針をどう選び、どんな根拠で判断するか | [開発と改善](./development)、[検証](./verification)、[分担と引き渡し](./delegation-and-handoff)、[拡張](./extending-pstack) |
-| 導入・呼び出し | Cursorは `/poteto-mode`、Claude Codeは `/pstack:poteto-mode` が入口。役割ごとのモデル設定に対応する | [最小セットアップ](./quick-setup) |
-| 分担・検証・長時間作業 | 主担当が成果を引き取り、調査や実装を委任する。実動作の確認と判断の記録が、担当をまたぐ作業を支える | [分担と引き渡し](./delegation-and-handoff)、[検証](./verification) |
-| 外部連携・自動化・拡張 | 操作用の `cursor-team-kit` は別配布。Claude Codeでは利用可能な操作手段を用意する。自動化の条件もホストごとに異なる | [拡張](./extending-pstack) |
+| 依頼から完了まで | 目的と合格条件を、作業リスト、実行、証拠へどうつなげるか | [依頼の入口](https://zenn.dev/h_m/books/pstack-blueprint/viewer/poteto-mode) |
+| 22のプレイブック | 調査・診断、開発・改善、スキル開発、PR・出荷、長時間・引き継ぎの仕事をどの順序で進めるか | [機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)、[分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff) |
+| 35の機能スキル | 依頼を整え、調査し、設計・試作・レビューし、実装と文章を整え、実動作を検証し、運用を改善するための手段 | [機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)、[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification) |
+| 24の原則 | 方針をどう選び、どんな根拠で判断するか | [開発と改善](https://zenn.dev/h_m/books/pstack-blueprint/viewer/development)、[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification)、[分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff)、[拡張](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack) |
+| 導入・呼び出し | Cursorは `/poteto-mode`、Claude Codeは `/pstack:poteto-mode` が入口。役割ごとのモデル設定に対応する | [最小セットアップ](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup) |
+| 分担・検証・長時間作業 | 主担当が成果を引き取り、調査や実装を委任する。実動作の確認と判断の記録が、担当をまたぐ作業を支える | [分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff)、[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification) |
+| 外部連携・自動化・拡張 | 操作用の `cursor-team-kit` は別配布。Claude Codeでは利用可能な操作手段を用意する。自動化の条件もホストごとに異なる | [拡張](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack) |
 
-個別の名前から探すときは[機能索引](./function-index)を開いてください。
+個別の名前から探すときは[機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)を開いてください。
 
 ### プレイブックは、仕事全体の順序を決める
 
@@ -252,7 +252,7 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 - 機能追加なら、新しい操作と影響範囲の既存操作が通った実行結果。
 - 試作なら、同じ条件で各案を動かした画面や計測値、共通の比較基準、観測結果を踏まえて案を選んだ理由。
 
-ほかの仕事は[機能索引](./function-index)に載っています。 [プレイブックの選び方](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-happens-to-your-prompt) · [Prototypeの比較手順](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/prototype.md)
+ほかの仕事は[機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)に載っています。 [プレイブックの選び方](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-happens-to-your-prompt) · [Prototypeの比較手順](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/prototype.md)
 
 ## pstackで何が変わるか
 
@@ -260,12 +260,12 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 
 プレイブックや停止条件はエージェントに渡す指示です。たとえばPRの作成を確実に防ぐには、ホストの権限で外部への書き込みを制限します。 [Claude Codeの指示と実行制御](https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions)
 
-同僚に一言で伝えるなら、**「pstackは、AIに開発を任せる手順・分担・検証を再利用し、変更を必要な範囲に絞り、実行の証拠で成果を引き取れるようにする」**です。[実践編の対照](./without-pstack)では、同じ課題で人が何を追加で指示したかを比べます。
+同僚に一言で伝えるなら、**「pstackは、AIに開発を任せる手順・分担・検証を再利用し、変更を必要な範囲に絞り、実行の証拠で成果を引き取れるようにする」**です。[実践編の対照](https://zenn.dev/h_m/books/pstack-blueprint/viewer/without-pstack)では、同じ課題で人が何を追加で指示したかを比べます。
 
 ## 本体と実行環境の境界
 
 地図の「外部連携（コード整理1・操作2）」は別配布の `cursor-team-kit` にあります。コード整理の1件が `/deslop` で、図の小さな「35＋1」の「1」に当たります。操作用の2件は `control-cli` と `control-ui` です。CursorがClaude Code向けに公開する `cursor-plugins` の配布一覧に `cursor-team-kit` は含まれません。この導入経路で同じ画面を検証する場合、Claude Codeで使える操作ツールを別に用意します。 [本体が参照する別配布の機能](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/README.md#not-shipped-here) · [Claude Code向けの配布一覧](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/.claude-plugin/marketplace.json)
 
-実行環境によって使える機能は変わります。Claude Codeでの入口は `/pstack:poteto-mode` です。作業リストには、そのセッションで `TodoWrite` が使えればそれを使い、使えなければ応答に一覧を載せて工程ごとに更新します。Cursor Automationsの起動など、Cursor専用の工程は省略されます。使える機能やモデルは[最小セットアップ](./quick-setup)、プロジェクト固有の検証や自動化は[拡張の章](./extending-pstack)で扱います。 [Claude Codeアダプター](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+実行環境によって使える機能は変わります。Claude Codeでの入口は `/pstack:poteto-mode` です。作業リストには、そのセッションで `TodoWrite` が使えればそれを使い、使えなければ応答に一覧を載せて工程ごとに更新します。Cursor Automationsの起動など、Cursor専用の工程は省略されます。使える機能やモデルは[最小セットアップ](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup)、プロジェクト固有の検証や自動化は[拡張の章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack)で扱います。 [Claude Codeアダプター](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
 
-次章では[依頼を作業に変える `/poteto-mode`](./poteto-mode)を取り上げ、何を依頼文に書くと、成果と完了条件が伝わるかを見ます。
+次章では[依頼を作業に変える `/poteto-mode`](https://zenn.dev/h_m/books/pstack-blueprint/viewer/poteto-mode)を取り上げ、何を依頼文に書くと、成果と完了条件が伝わるかを見ます。

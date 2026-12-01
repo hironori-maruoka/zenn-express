@@ -2,7 +2,7 @@
 title: "開発と改善 ── 不具合修正・機能追加・並行試作"
 ---
 
-**[機能地図](./pstack-map)で扱う場所**　「開発・改善」「設計・並列試作・レビュー」「実装と文章を整える」「進め方」「設計」
+**[機能地図](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map)で扱う場所**　「開発・改善」「設計・並列試作・レビュー」「実装と文章を整える」「進め方」「設計」
 
 図書の返却を再送すると在庫が二重に増えるとします。既存の不具合として頼むなら、元の操作で再現し、原因を確かめ、同じ操作で解消を示す仕事です。返却画面に機能を足す場合や、仕様どおり動いている返却受付を新しいルールへ切り替える場合は、その仕様の合格条件から設計します。以下ではpstackが使う7つの開発プレイブックを、何を変え、何を証拠として引き取るかで見比べます。事例は理論編の想定です。 [公式の実装ガイド][build]
 
@@ -70,7 +70,7 @@ Cursorでは、`/arena` の審査役は主担当のモデルが分かる場合�
 | 要求の受信記録 | Aが3件、Bが1件 | Aが3件、Bが1件 |
 | 在庫を増やした記録 | Aが3件、Bが1件 | A・B各1件 |
 
-この依頼例で確かめるのは順次実行です。同時送信や途中停止からの回復も必要なら、その条件と合格証拠を依頼に加えます。第2部では[修正を行う章](./library-return-fix)と[別担当が検証する章](./library-return-verification)に進みます。
+この依頼例で確かめるのは順次実行です。同時送信や途中停止からの回復も必要なら、その条件と合格証拠を依頼に加えます。第2部では[修正を行う章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)と[別担当が検証する章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-verification)に進みます。
 
 ## 実装と文章を整えるスキルを選ぶ
 
@@ -115,7 +115,7 @@ Cursorでは、`/arena` の審査役は主担当のモデルが分かる場合�
 | [Migrate Callers Then Delete Legacy APIs][migrate-callers-then-delete-legacy-apis] | 内部APIの整理で、外部の互換性を維持する必要がなく、利用側を同じ移行で更新できる場合に使う。利用側をすべて新APIへ移し、同じ変更で旧APIを削除する。 |
 | [Separate Before Serializing Shared State][separate-before-serializing-shared-state] | 並行する担当間で書き込み先を先に分ける。同じ状態の一貫性を保つために必要な場合は、書き込み順や担当を設計で制約する。 |
 
-実行後、使った原則名と、原則によってどの判断が変わったかを報告で確認できます。次章の[検証](./verification)では、テスト・実画面・計測・形式検証のうち、引き取る成果を直接確かめられる方法を選びます。
+実行後、使った原則名と、原則によってどの判断が変わったかを報告で確認できます。次章の[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification)では、テスト・実画面・計測・形式検証のうち、引き取る成果を直接確かめられる方法を選びます。
 
 [build]: https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/05-build-and-clean.md
 [claude-code]: https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md#tools

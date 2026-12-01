@@ -2,13 +2,13 @@
 title: "依頼を作業に変える /poteto-mode"
 ---
 
-**[機能地図](./pstack-map)で扱う場所**　「依頼から完了まで」「導入・依頼を整える」
+**[機能地図](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map)で扱う場所**　「依頼から完了まで」「導入・依頼を整える」
 
 「貸出状況の一覧に、返却期限で絞り込む操作を追加して」と頼むと、エージェントは変更を始められます。ここに「今日が期限の貸出を含める」「絞り込みを解除すると元の一覧に戻る」と加えると、どんな結果を合格とするかまで伝わります。`/poteto-mode` では、この目的と合格条件から使うプレイブックを選びます。
 
 ## 依頼には、欲しい結果と確かめ方を書く
 
-次は、図書貸出の一覧に操作を追加する想定の依頼です。Cursorではスラッシュメニューで `/poteto-mode` を選んでから依頼を送ります。Claude Codeでは `/pstack:poteto-mode` を使います。スキルの添付方法や継続利用の設定は[最小セットアップ](./quick-setup)で扱います。 [公式の依頼ガイド](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-goes-in-a-prompt)
+次は、図書貸出の一覧に操作を追加する想定の依頼です。Cursorではスラッシュメニューで `/poteto-mode` を選んでから依頼を送ります。Claude Codeでは `/pstack:poteto-mode` を使います。スキルの添付方法や継続利用の設定は[最小セットアップ](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup)で扱います。 [公式の依頼ガイド](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-goes-in-a-prompt)
 
 ```text
 貸出一覧に「今日までが返却期限」の絞り込みを追加してください。
@@ -32,7 +32,7 @@ title: "依頼を作業に変える /poteto-mode"
 
 ## 同じ対象でも、依頼する結果が変わると手順が変わる
 
-上の例では新しい操作を追加するので、Featureが該当します。同じ貸出一覧について尋ねても、問いを変えると到達点が変わります。次の表は、公式の振り分け規則を貸出一覧に当てはめた例です。エージェントの実行ログは[実践編](./practice)で扱います。 [公式ガイドの振り分け](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-happens-to-your-prompt)
+上の例では新しい操作を追加するので、Featureが該当します。同じ貸出一覧について尋ねても、問いを変えると到達点が変わります。次の表は、公式の振り分け規則を貸出一覧に当てはめた例です。エージェントの実行ログは[実践編](https://zenn.dev/h_m/books/pstack-blueprint/viewer/practice)で扱います。 [公式ガイドの振り分け](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-happens-to-your-prompt)
 
 | 依頼すること | 該当するプレイブック | 受け取るもの |
 | --- | --- | --- |
@@ -88,4 +88,4 @@ Investigationでは、対象コードをたどって根拠を添えた回答を�
 - **仕事に合わせて手順を設計し、実行する。** 大規模・横断的・無人の作業や適合する手順がない作業は `/figure-it-out` の対象です。最初に合格条件と範囲を具体化し、独立に検証できる単位と順番を設計します。その手順で実行と検証を進め、判断を記録します。 [Figure it outの定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/figure-it-out/SKILL.md)
 - **複数段階の計画書を受け取る。** 計画書を成果物として欲しい場合は `/poteto-mode` にその範囲を指定します。Multi-phase planでは、段階の依存関係と検証条件を計画書に残し、渡した時点で止まります。実装は人が開始を明示した時点で始まります。 [複数段階の計画](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md)
 
-次章の[調査と診断](./investigation)では、コードの現在の仕組み、変更の経緯、実行中の症状を調べる依頼を見比べます。実際に不具合修正の手順が選ばれた記録は、[図書返却の不具合修正](./library-return-fix)で追います。
+次章の[調査と診断](https://zenn.dev/h_m/books/pstack-blueprint/viewer/investigation)では、コードの現在の仕組み、変更の経緯、実行中の症状を調べる依頼を見比べます。実際に不具合修正の手順が選ばれた記録は、[図書返却の不具合修正](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)で追います。

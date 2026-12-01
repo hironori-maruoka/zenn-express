@@ -62,7 +62,7 @@ PR担当は早い段階でpushし、判断の記録を共有の保存先に残�
 
 Autopilot-stackは同じ分担と検証を利用し、現行headのCIと有効な検証がそろった時点で人に渡します。依存する変更だけ、先に取り込むPRのブランチの上に置きます。下のPRのheadが変わったら上のPRを載せ直し、変更の内容が `git patch-id` で同じと確認できた場合に独立検証の判定を引き継ぎます。そのheadのCIは改めて確認します。 [Autopilot-stack](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-stack.md) · [Autopilot-full](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-full.md)
 
-次は未マージで渡す仕事の想定例です。この依頼に対応する実践章は、第2部の[CLIの並行PR](./parallel-cli-prs)です。
+次は未マージで渡す仕事の想定例です。この依頼に対応する実践章は、第2部の[CLIの並行PR](https://zenn.dev/h_m/books/pstack-blueprint/viewer/parallel-cli-prs)です。
 
 ```text
 /poteto-mode 2件を Autopilot-stack で進めてください。
@@ -116,4 +116,4 @@ Cursorの /loop で進めてください。許可する操作は、このブラ�
 
 [Guard the Context Window](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-guard-the-context-window/SKILL.md) · [Never Block on the Human](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-never-block-on-the-human/SKILL.md) · [Session pickup](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/session-pickup.md)
 
-[機能地図に戻る](./pstack-map) · [第7章　自分の開発への拡張](./extending-pstack) · [第12章　CLIの並行PR](./parallel-cli-prs)
+[機能地図に戻る](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map) · [第7章　自分の開発への拡張](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack) · [第12章　CLIの並行PR](https://zenn.dev/h_m/books/pstack-blueprint/viewer/parallel-cli-prs)

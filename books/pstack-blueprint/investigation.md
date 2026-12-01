@@ -2,7 +2,7 @@
 title: "調査と診断 ── コード・履歴・実行時の症状"
 ---
 
-**[機能地図](./pstack-map)で扱う場所**　「調査・診断」「実装・履歴・進捗を理解する」
+**[機能地図](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map)で扱う場所**　「調査・診断」「実装・履歴・進捗を理解する」
 
 図書貸出の一覧で、フィルターを切り替えたあとに画面が重くなるとします。「一覧はいつ再取得するか」「その実装を選んだ理由は何か」「操作後に実際に時間を使っている処理はどれか」。同じ一覧でも、問いによって必要な証拠が変わります。この章では、貸出一覧を想定例として、どの調査を頼み、何が返れば次の判断に進めるかを見ます。 [公式の調査ガイド][understand]
 
@@ -68,7 +68,7 @@ Investigationでは親のチャットが問いを受け持ち、対象のコー�
 
 先に `/ketchup` を使っていても、動画の対象は `/ketchup-video` の直前を基準に決めます。通知や担当の報告は利用者のメッセージに数えません。判断事項は、起点より前から残っているものも拾います。参照先があれば添え、利用者への影響、リスク、推奨案を示します。画面の変化を伝えるときは採取済みの画像や動画を使い、手元に証拠がなければその旨を伝えます。 [Recallの定義][recall] · [Ketchupの定義][ketchup] · [Ketchup videoの定義][video] · [Session pickupの手順][pickup]
 
-次章の[開発と改善](./development)では、目的に合う変更手順と、設計・実装に使うスキルを扱います。原因調査を修正につなげる実行例は、[図書返却の不具合修正](./library-return-fix)で追います。
+次章の[開発と改善](https://zenn.dev/h_m/books/pstack-blueprint/viewer/development)では、目的に合う変更手順と、設計・実装に使うスキルを扱います。原因調査を修正につなげる実行例は、[図書返却の不具合修正](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)で追います。
 
 [understand]: https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/03-understand.md
 [investigation]: https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/investigation.md

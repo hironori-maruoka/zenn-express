@@ -4,7 +4,7 @@ title: "別担当が、修正を実画面で確かめる"
 
 **機能地図**　「実測・実動作・形式検証」「検証」「分担・検証・長時間作業」
 
-[前章](./library-return-fix)では、同じ貸出を返し直しても在庫の更新が一度で済むことをHTTPのテストで確かめました。本章では、利用者の操作から同じことが言えるかを調べます。「返却」を本物のブラウザーで押し、画面に表示された在庫と返却記録をサーバー側の記録と照合します。pstackでその手順をプロジェクトの検証スキルにし、実装時の会話を持たないClaude Codeセッションに同じ操作を任せます。
+[前章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)では、同じ貸出を返し直しても在庫の更新が一度で済むことをHTTPのテストで確かめました。本章では、利用者の操作から同じことが言えるかを調べます。「返却」を本物のブラウザーで押し、画面に表示された在庫と返却記録をサーバー側の記録と照合します。pstackでその手順をプロジェクトの検証スキルにし、実装時の会話を持たないClaude Codeセッションに同じ操作を任せます。
 
 ## 先に合格条件を決める
 
@@ -21,9 +21,9 @@ title: "別担当が、修正を実画面で確かめる"
 
 ## 検証スキルを作って採用する
 
-[第6章](./verification)の **Create Verification Skill** は、プロジェクト固有の検証手順を作るpstackのスキルです。検証対象の起動、疎通の診断、実操作、証拠の保存、後片付けを明記し、繰り返し実行する操作を補助スクリプトにします。 [公式スキルの定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/create-verification-skill/SKILL.md)
+[第6章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification)の **Create Verification Skill** は、プロジェクト固有の検証手順を作るpstackのスキルです。検証対象の起動、疎通の診断、実操作、証拠の保存、後片付けを明記し、繰り返し実行する操作を補助スクリプトにします。 [公式スキルの定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/create-verification-skill/SKILL.md)
 
-[付録A](./quick-setup)のClaude Code CLIにpstack v0.15.49を読み込み、`/pstack:create-verification-skill` に依頼しました。引用は、実演の依頼の要点を読者向けに整理した文面です。
+[付録A](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup)のClaude Code CLIにpstack v0.15.49を読み込み、`/pstack:create-verification-skill` に依頼しました。引用は、実演の依頼の要点を読者向けに整理した文面です。
 
 > 図書返却アプリの画面を実際に操作する検証スキルを作ってください。貸出Aを二度返すケースと、初期化して貸出Bを一度返すケースを通してください。画面の在庫と記録を読み取り専用の `/state` と照合します。修正前・修正後の両方で、画面画像、判定、実行ログを保管してください。補助スクリプトを用意し、起動したプロセスを終了した後も証拠を確認できるようにしてください。教材の実装とテストは編集しないでください。
 
@@ -46,7 +46,7 @@ Claude Code CLI 2.1.332を、Claude Proで認証した同じWSL環境から、�
 
 同じ構成で別セッションに渡すには、次の順に準備します。実演時の修正前フォルダーは初期版の複製です。次に示すworktreeとPlaywright Coreの準備方法は、著者が掲載コードを追試するときに実行しました。例のパスは手元の環境に合わせてください。
 
-1. [前章](./library-return-fix)のガードを入れた `server.mjs` と追加した `returns.test.mjs` がある修正版フォルダーをWSLで開きます。前章で自分が作った初期コミットのSHAを指定して `git worktree add --detach /mnt/c/pstack-lab/library-return-baseline <初期コミットのSHA>` を実行し、修正前のファイルを別のフォルダーに用意します。
+1. [前章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/library-return-fix)のガードを入れた `server.mjs` と追加した `returns.test.mjs` がある修正版フォルダーをWSLで開きます。前章で自分が作った初期コミットのSHAを指定して `git worktree add --detach /mnt/c/pstack-lab/library-return-baseline <初期コミットのSHA>` を実行し、修正前のファイルを別のフォルダーに用意します。
 2. 修正版に上の手順で検証スキルを採用します。Windows側にNode.jsとChromeを用意し、PowerShellの `npm.cmd install --prefix C:/pstack-lab/browser-tooling playwright-core@1.65.1` でPlaywright Coreを専用フォルダーに入れます。
 3. 修正版フォルダーで新しいClaude Codeを起動し、検証スキルに両版の場所と実行環境を渡します。担当に渡す依頼の例を以下に示します。
 
@@ -376,4 +376,4 @@ function checkEvidence(dir) {
 
 この結果は、教材をローカルで起動し、一つのブラウザーで順次操作した範囲のものです。同時クリックを別端末から送る場合や、データベースに保存する本番運用は、別の条件と検証手順で確かめます。今回再利用できるのは、別セッションが呼べる検証スキルと、各判定を画面・通信・状態から説明できる記録です。自分のプロジェクトでは、利用者の操作を一つ選び、その結果を照合できる状態と、変更を戻して再試行する手順を先に決めると、同じ形で引き継げます。
 
-[次章](./without-pstack)では、図書返却の修正を同じ初期版から、pstackを読み込まないClaude Codeにも依頼します。
+[次章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/without-pstack)では、図書返却の修正を同じ初期版から、pstackを読み込まないClaude Codeにも依頼します。
