@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="pstack v0.15.49の全体地図。地図の原則名から、Zenn本の各章へ進めます。">
+  <title>pstackの全体地図</title>
+  <style>
+    :root {
+      color: #202c34;
+      background: #f6f8f7;
+      font-family: system-ui, "Noto Sans JP", sans-serif;
+      line-height: 1.6;
+      --link: #075445;
+      --line: #c5d8d2;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1800px; margin: 0 auto; padding: 1.5rem clamp(0.75rem, 2.2vw, 2.5rem) 3rem; }
+    h1 { font-size: clamp(1.75rem, 3vw, 2.75rem); margin: 0.25rem 0 0; }
+    h2 { margin: 0 0 0.65rem; }
+    h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+    p { margin: 0.4rem 0 0.8rem; }
+    a { color: var(--link); text-underline-offset: 0.2em; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #075445; outline-offset: 3px; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; margin-bottom: 0.8rem; }
+    .canvas { overflow: auto; border: 1px solid var(--line); border-radius: 0.75rem; background: #fff; }
+    .map { display: block; width: 100%; min-width: 1280px; height: auto; }
+    .principle-link rect { fill: #e2a918; fill-opacity: 0.13; stroke: #896402; stroke-width: 1.2; }
+    .principle-link:hover rect, .principle-link:focus rect {
+      fill-opacity: 0.27;
+      stroke: #574002;
+      stroke-width: 3;
+    }
+    .principle-link:focus-visible { outline: none; }
+    .mobile-hint { display: none; font-size: 0.9rem; }
+    .index { margin-top: 1.75rem; }
+    .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 0.75rem; }
+    .groups > section { padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: 0.65rem; background: #fff; }
+    ul { padding-left: 1.15rem; margin: 0; overflow-wrap: anywhere; }
+    li + li { margin-top: 0.35rem; }
+    .wide-list { columns: 2 23rem; }
+    .wide-list > li { break-inside: avoid; }
+    @media (max-width: 1370px) { .mobile-hint { display: block; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory">Zenn本の先頭章へ戻る</a>
+      <h1>pstackの全体地図</h1>
+      <p>右列で枠の付いた原則名を選ぶと、使いどころと実演を解説したZennの章が開きます。</p>
+      <nav aria-label="項目別の章一覧">
+        <a href="#principles">原則24件の一覧</a>
+        <a href="#playbooks">プレイブック22件の一覧</a>
+        <a href="#skills">スキル35件の一覧</a>
+      </nav>
+    </header>
+    <p class="mobile-hint">画面が狭いときは、地図を横にスクロールするか、上の一覧リンクから章を選べます。</p>
+    <div class="canvas" role="region" aria-label="横にスクロールできる全体地図" tabindex="0">
+      <svg class="map" width="2560" height="1440" viewBox="0 0 2560 1440" role="group" aria-labelledby="map-title">
+        <title id="map-title">pstack v0.15.49のプレイブック・スキル・原則を示した機能地図</title>
+        <image href="feature-map.png" width="2560" height="1440" aria-hidden="true" />
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-66-laziness-protocol" aria-label="原則 01 laziness-protocol ── 最小の手当てを選ぶ" tabindex="0">
+            <title>原則 01 laziness-protocol ── 最小の手当てを選ぶ</title>
+            <rect x="1712" y="538" width="116" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-67-foundational-thinking" aria-label="原則 02 foundational-thinking ── ロジックより先にデータを選ぶ" tabindex="0">
+            <title>原則 02 foundational-thinking ── ロジックより先にデータを選ぶ</title>
+            <rect x="1838" y="538" width="121" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-68-redesign-from-first-principles" aria-label="原則 03 redesign-from-first-principles ── 前提から構造を組み立て直す" tabindex="0">
+            <title>原則 03 redesign-from-first-principles ── 前提から構造を組み立て直す</title>
+            <rect x="1969" y="538" width="243" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-69-attack-the-premise" aria-label="原則 04 attack-the-premise ── 失敗が重なったら前提を測る" tabindex="0">
+            <title>原則 04 attack-the-premise ── 失敗が重なったら前提を測る</title>
+            <rect x="1712" y="568" width="116" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-70-subtract-before-you-add" aria-label="原則 05 subtract-before-you-add ── 足す前に消す" tabindex="0">
+            <title>原則 05 subtract-before-you-add ── 足す前に消す</title>
+            <rect x="1838" y="568" width="121" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-71-minimize-reader-load" aria-label="原則 06 minimize-reader-load ── 読者が追う距離を短くする" tabindex="0">
+            <title>原則 06 minimize-reader-load ── 読者が追う距離を短くする</title>
+            <rect x="1969" y="568" width="216" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-72-outcome-oriented-execution" aria-label="原則 07 outcome-oriented-execution ── 成果まで確かめる" tabindex="0">
+            <title>原則 07 outcome-oriented-execution ── 成果まで確かめる</title>
+            <rect x="1712" y="598" width="418" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-73-experience-first" aria-label="原則 08 experience-first ── 利用者の操作から設計する" tabindex="0">
+            <title>原則 08 experience-first ── 利用者の操作から設計する</title>
+            <rect x="2140" y="598" width="109" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-74-exhaust-the-design-space" aria-label="原則 09 exhaust-the-design-space ── 別の設計も実際に試す" tabindex="0">
+            <title>原則 09 exhaust-the-design-space ── 別の設計も実際に試す</title>
+            <rect x="1712" y="628" width="164" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-75-build-the-lever" aria-label="原則 10 build-the-lever ── 人の反復を道具に渡す" tabindex="0">
+            <title>原則 10 build-the-lever ── 人の反復を道具に渡す</title>
+            <rect x="1886" y="628" width="258" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-76-model-the-domain" aria-label="原則 11 model-the-domain ── 業務上の状態をモデルにする" tabindex="0">
+            <title>原則 11 model-the-domain ── 業務上の状態をモデルにする</title>
+            <rect x="1712" y="698" width="221" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-77-boundary-discipline" aria-label="原則 12 boundary-discipline ── 入力と秘密の境界を守る" tabindex="0">
+            <title>原則 12 boundary-discipline ── 入力と秘密の境界を守る</title>
+            <rect x="1943" y="698" width="147" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-78-type-system-discipline" aria-label="原則 13 type-system-discipline ── 型で扱う状態と操作を限定する" tabindex="0">
+            <title>原則 13 type-system-discipline ── 型で扱う状態と操作を限定する</title>
+            <rect x="2100" y="698" width="112" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-79-make-operations-idempotent" aria-label="原則 14 make-operations-idempotent ── 再送を同じ結果に収束させる" tabindex="0">
+            <title>原則 14 make-operations-idempotent ── 再送を同じ結果に収束させる</title>
+            <rect x="1712" y="728" width="270" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-80-migrate-callers-then-delete-legacy-apis" aria-label="原則 15 migrate-callers-then-delete-legacy-apis ── 呼び出し元を移して旧APIを消す" tabindex="0">
+            <title>原則 15 migrate-callers-then-delete-legacy-apis ── 呼び出し元を移して旧APIを消す</title>
+            <rect x="1992" y="728" width="233" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-81-separate-before-serializing-shared-state" aria-label="原則 16 separate-before-serializing-shared-state ── 共有の前に分離を試す" tabindex="0">
+            <title>原則 16 separate-before-serializing-shared-state ── 共有の前に分離を試す</title>
+            <rect x="1712" y="758" width="239" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-82-prove-it-works" aria-label="原則 17 prove-it-works ── 実物で動作を証明する" tabindex="0">
+            <title>原則 17 prove-it-works ── 実物で動作を証明する</title>
+            <rect x="1712" y="828" width="169" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-83-fix-root-causes" aria-label="原則 18 fix-root-causes ── 最初の誤りに手を入れる" tabindex="0">
+            <title>原則 18 fix-root-causes ── 最初の誤りに手を入れる</title>
+            <rect x="1891" y="828" width="199" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-84-sequence-verifiable-units" aria-label="原則 19 sequence-verifiable-units ── 検証可能な単位で進める" tabindex="0">
+            <title>原則 19 sequence-verifiable-units ── 検証可能な単位で進める</title>
+            <rect x="2100" y="828" width="165" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-85-test-behavior-not-implementation" aria-label="原則 20 test-behavior-not-implementation ── 振る舞いをテストする" tabindex="0">
+            <title>原則 20 test-behavior-not-implementation ── 振る舞いをテストする</title>
+            <rect x="1712" y="858" width="300" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-86-explain-the-number" aria-label="原則 21 explain-the-number ── 数値の根拠を説明する" tabindex="0">
+            <title>原則 21 explain-the-number ── 数値の根拠を説明する</title>
+            <rect x="2022" y="858" width="242" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-87-guard-the-context-window" aria-label="原則 22 guard-the-context-window ── 親担当の文脈を守る" tabindex="0">
+            <title>原則 22 guard-the-context-window ── 親担当の文脈を守る</title>
+            <rect x="1712" y="928" width="335" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-88-never-block-on-the-human" aria-label="原則 23 never-block-on-the-human ── 人待ちでも進められる作業を選ぶ" tabindex="0">
+            <title>原則 23 never-block-on-the-human ── 人待ちでも進められる作業を選ぶ</title>
+            <rect x="2057" y="928" width="306" height="28" rx="5" />
+          </a>
+          <a class="principle-link" href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-89-encode-lessons-in-structure" aria-label="原則 24 encode-lessons-in-structure ── 学んだことを仕組みに残す" tabindex="0">
+            <title>原則 24 encode-lessons-in-structure ── 学んだことを仕組みに残す</title>
+            <rect x="1712" y="958" width="395" height="28" rx="5" />
+          </a>
+      </svg>
+    </div>
+
+    <section class="index" aria-labelledby="principles">
+      <h2 id="principles">24の原則</h2>
+      <div class="groups">
+          <section>
+            <h3>進め方</h3>
+            <ul>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-66-laziness-protocol">原則 01 laziness-protocol ── 最小の手当てを選ぶ</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-67-foundational-thinking">原則 02 foundational-thinking ── ロジックより先にデータを選ぶ</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-68-redesign-from-first-principles">原則 03 redesign-from-first-principles ── 前提から構造を組み立て直す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-69-attack-the-premise">原則 04 attack-the-premise ── 失敗が重なったら前提を測る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-70-subtract-before-you-add">原則 05 subtract-before-you-add ── 足す前に消す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-71-minimize-reader-load">原則 06 minimize-reader-load ── 読者が追う距離を短くする</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-72-outcome-oriented-execution">原則 07 outcome-oriented-execution ── 成果まで確かめる</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-73-experience-first">原則 08 experience-first ── 利用者の操作から設計する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-74-exhaust-the-design-space">原則 09 exhaust-the-design-space ── 別の設計も実際に試す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-75-build-the-lever">原則 10 build-the-lever ── 人の反復を道具に渡す</a></li>
+            </ul>
+          </section>
+          <section>
+            <h3>設計</h3>
+            <ul>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-76-model-the-domain">原則 11 model-the-domain ── 業務上の状態をモデルにする</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-77-boundary-discipline">原則 12 boundary-discipline ── 入力と秘密の境界を守る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-78-type-system-discipline">原則 13 type-system-discipline ── 型で扱う状態と操作を限定する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-79-make-operations-idempotent">原則 14 make-operations-idempotent ── 再送を同じ結果に収束させる</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-80-migrate-callers-then-delete-legacy-apis">原則 15 migrate-callers-then-delete-legacy-apis ── 呼び出し元を移して旧APIを消す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-81-separate-before-serializing-shared-state">原則 16 separate-before-serializing-shared-state ── 共有の前に分離を試す</a></li>
+            </ul>
+          </section>
+          <section>
+            <h3>検証</h3>
+            <ul>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-82-prove-it-works">原則 17 prove-it-works ── 実物で動作を証明する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-83-fix-root-causes">原則 18 fix-root-causes ── 最初の誤りに手を入れる</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-84-sequence-verifiable-units">原則 19 sequence-verifiable-units ── 検証可能な単位で進める</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-85-test-behavior-not-implementation">原則 20 test-behavior-not-implementation ── 振る舞いをテストする</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-86-explain-the-number">原則 21 explain-the-number ── 数値の根拠を説明する</a></li>
+            </ul>
+          </section>
+          <section>
+            <h3>委任と仕組みの改善</h3>
+            <ul>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-87-guard-the-context-window">原則 22 guard-the-context-window ── 親担当の文脈を守る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-88-never-block-on-the-human">原則 23 never-block-on-the-human ── 人待ちでも進められる作業を選ぶ</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-89-encode-lessons-in-structure">原則 24 encode-lessons-in-structure ── 学んだことを仕組みに残す</a></li>
+            </ul>
+          </section>
+      </div>
+    </section>
+
+    <section class="index" aria-labelledby="playbooks">
+      <h2 id="playbooks">22のプレイブック</h2>
+      <ul class="wide-list">
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-9-investigation">プレイブック 01 Investigation ── 調査</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-10-runtime-forensics">プレイブック 02 Runtime forensics ── 稼働中の診断</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-11-trace-forensics">プレイブック 03 Trace forensics ── 保存済みトレースの診断</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-12-feature">プレイブック 04 Feature ── 機能追加</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-13-bug-fix">プレイブック 05 Bug fix ── 不具合修正</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-14-perf-issue">プレイブック 06 Perf issue ── 性能問題</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-15-hillclimb">プレイブック 07 Hillclimb ── 反復改善</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-16-refactoring">プレイブック 08 Refactoring ── 振る舞いを保つ内部変更</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-17-prototype">プレイブック 09 Prototype ── 試作</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-18-visual-parity">プレイブック 10 Visual parity ── 表示の同等性</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-19-authoring-a-skill">プレイブック 11 Authoring a skill ── スキルを書く</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-20-eval">プレイブック 12 Eval ── 盲検評価</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-21-opening-a-pr">プレイブック 13 Opening a PR ── PRを開く</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-22-babysit">プレイブック 14 Babysit ── PRを見守る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-23-shipping">プレイブック 15 Shipping ── 検証済みの変更を出荷する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-24-autopilot-full">プレイブック 16 Autopilot-full ── 独立PRを自律管理する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-25-autopilot-stack">プレイブック 17 Autopilot-stack ── 依存PRを検証して渡す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-26-autonomous-run">プレイブック 18 Autonomous run ── 自律実行</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-27-pause-safely">プレイブック 19 Pause safely ── 安全に停止する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-28-multi-phase-plan">プレイブック 20 Multi-phase plan ── 段階計画</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-29-session-pickup">プレイブック 21 Session pickup ── セッションを引き継ぐ</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-30-worktree-cleanup">プレイブック 22 Worktree cleanup ── 作業領域を整理する</a></li>
+      </ul>
+    </section>
+
+    <section class="index" aria-labelledby="skills">
+      <h2 id="skills">35のスキル</h2>
+      <ul class="wide-list">
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-31-poteto-mode">スキル 01 /poteto-mode ── 依頼から手順を選ぶ</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-32-setup-pstack">スキル 02 /setup-pstack ── 役割のモデル設定</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-33-poteto-help">スキル 03 /poteto-help ── 使い始めの案内</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-34-in-your-own-words">スキル 04 /in-your-own-words ── 依頼を言い直す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-35-sharpen">スキル 05 /sharpen ── 依頼文を具体化する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-36-reframe">スキル 06 /reframe ── 問題を捉え直す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-37-figure-it-out">スキル 07 /figure-it-out ── 既存手順に収まらない仕事</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-38-how">スキル 08 /how ── 処理の流れを説明する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-39-why">スキル 09 /why ── 実装の理由を調べる</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-40-teach">スキル 10 /teach ── 仕組みを教える</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-41-recall">スキル 11 /recall ── 判断の記録を探す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-42-ketchup">スキル 12 /ketchup ── 途中参加者に概要を渡す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-43-ketchup-video">スキル 13 /ketchup-video ── 進捗を短い動画にする</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-44-architect">スキル 14 /architect ── 構造を設計する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-45-arena">スキル 15 /arena ── 並行案を比較する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-46-swarm">スキル 16 /swarm ── 独立作業を分担する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-47-interrogate">スキル 17 /interrogate ── 反証を探して確かめる</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-48-blast-radius">スキル 18 /blast-radius ── 変更の影響範囲を読む</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-49-tdd">スキル 19 /tdd ── 失敗する検査から直す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-50-typescript-best-practices">スキル 20 /typescript-best-practices ── TypeScriptの型で守る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-51-no-comments">スキル 21 /no-comments ── コメントを点検する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-52-unslop">スキル 22 /unslop ── 冗長な文章を整える</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-53-bro">スキル 23 /bro ── 直前の説明を平易にする</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-54-technical-writing">スキル 24 /technical-writing ── 読者の用途に合わせて書く</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-55-benchmark-checklist">スキル 25 /benchmark-checklist ── 性能計測を検査する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-56-statechart">スキル 26 /statechart ── 状態と反例を可視化する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-57-create-verification-skill">スキル 27 /create-verification-skill ── 実動作の検証手順を作る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-58-maintain-verification-skill">スキル 28 /maintain-verification-skill ── 実動作の検証手順を更新する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-59-create-formal-verification-skill">スキル 29 /create-formal-verification-skill ── 形式検証を作る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-60-maintain-formal-verification-skill">スキル 30 /maintain-formal-verification-skill ── 形式検証を維持する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-61-automate-me">スキル 31 /automate-me ── 自分の作業方式を定型化する</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-62-reflect">スキル 32 /reflect ── 持続する学びを残す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-63-correct">スキル 33 /correct ── 繰り返すミスを直す</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-64-make-bot-ui">スキル 34 /make-bot-ui ── ボット操作の画面を作る</a></li>
+              <li><a href="https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-65-show-me-your-work">スキル 35 /show-me-your-work ── 判断と証拠を追えるようにする</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
