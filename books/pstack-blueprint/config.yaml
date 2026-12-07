@@ -1,4 +1,4 @@
-title: "pstackの設計図 ── 手順・スキル・原則がつながる仕組み"
+title: "合格条件から始めるAI駆動開発 ── pstackでつなぐ依頼・実装・検証"
 summary: "pstackの全体像、22のプレイブック・35のスキル・24の原則、Claude CodeとCodexでの実演。"
 topics: ["pstack", "claudecode", "ai", "ソフトウェア開発"]
 published: true
