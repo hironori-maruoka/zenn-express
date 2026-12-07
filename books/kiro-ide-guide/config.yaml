@@ -1,0 +1,18 @@
+title: "地図から使いこなすKiro IDE ── 19の実践で学ぶ機能の使い分け"
+summary: "一枚の機能地図からKiro IDEの使い分けを学び、19の独立ケースで調査、仕様、実装、検証、チーム導入を試します。"
+topics: ["kiro", "aws", "ai", "vscode"]
+published: true
+price: 0
+chapters:
+  - overview
+  - chat-and-sessions
+  - specs-and-tests
+  - steering-and-guardrails
+  - skills-mcp-and-powers
+  - delegation-and-environments
+  - verify-and-review
+  - practice-specs
+  - practice-steering-and-safety
+  - practice-integrations
+  - practice-workflows-and-pr
+  - practice-environments
