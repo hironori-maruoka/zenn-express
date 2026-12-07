@@ -35,7 +35,7 @@ Claude Codeで同じスキルを直接呼ぶ表記は `/pstack:poteto-mode` で�
 | 変更をレビューに出せる状態にする | Opening a PR | trunkから分けたworktreeで変更を整え、別配布の `/deslop` で差分を点検してからコミットし、変更の理由・影響・検証を載せたレビュー可能なPRを開く |
 | すでにあるPRのレビューやCIを見守る | Babysit | `drive` はマージ可能な状態、`threads-only` はレビュースレッドへの対応、`check` は一度だけ状態を読んだ報告で止まる |
 | 検証済みのスタックを下から着地させる | Shipping | マージを任された範囲で、最下段から連続して独立検証に合格し、必要なチェックを通ったPRを順に着地させる |
-| 独立したPRの列を分担して着地まで進める | Autopilot-full | 各PRの担当が実装から着地まで持つ。主担当による独立検証と人が定めた条件を満たしたものをマージする |
+| 独立したPRの列を分担して着地まで進める | Autopilot-full | 変更を書いていない担当が対象SHAを検証し、主担当が判定と条件を管理する。人が定めた条件を満たしたら、PR担当がマージする |
 | 複数のPRを検証済みで人に渡す | Autopilot-stack | 各PRの先端に有効な独立検証があり、その先端のCIも通ったところで未マージのまま渡す。以後のpushは依頼者の許可を待つ |
 
 [Opening a PR](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/opening-a-pr.md) · [Babysit](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/babysit.md) · [Shipping](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/shipping.md) · [Autopilot-full](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-full.md) · [Autopilot-stack](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-stack.md)
@@ -46,9 +46,9 @@ Opening a PRでは依存する変更を親PRのブランチから出し、レビ
 
 Shippingでは、各PRにつき一人の独立した検証担当が、比較対象のベースブランチの先端とPRの先端（head）を、同じ操作で比べます。スタックでは親PRのブランチがベースです。CursorではCursor Cloud Agentが、画面なら `control-ui`、CLIなら `control-cli` などの対応する操作スキルを使います。これらの操作スキルは別配布の `cursor-team-kit` に含まれます。検証担当はPRに `PASS`、`PASS+NOTES`、`FAIL` の判定を残します。**CIは特定のheadでチェックが通った証拠、独立検証は特定の変更を実物で確かめた証拠**です。受け取ったときは二つを別々に照合します。 [Shipping](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/shipping.md)
 
-以前の検証結果を使う場合は、検証時のSHAと現在のheadについて、それぞれのベースに対するPRの差分を取り出し、二つの差分を `git patch-id` で照合します。差分が変わった場合は、影響を受けた検証をやり直します。変更がテスト・ドキュメント・lint設定だけなら、確認対象のビルドが両方のSHAで一致する場合に限り、その確認結果を維持できます。同一SHAを再ビルドしても出る差や埋め込まれたコミットSHAは、該当ファイルと根拠を記録します。ビルド出力で同等性を確認できない検証は再実行し、変更分そのものにも新しいチェックとレビューを通します。現在のheadに対するCIは改めて確認します。 [Shippingの判定の持ち越し条件](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/shipping.md)
+以前の検証結果を使う場合は、検証時のSHAと現在のheadについて、それぞれのbaseとheadの共通祖先からheadまでのPR差分を取り出し、二つの差分を `git patch-id` で照合します。差分が変わった場合は、影響を受けた検証をやり直します。patch-idの一致は、空白やベースの違いで挙動が変わり得る場合には、実差分と対象の動作で補います。変更がテスト・ドキュメント・lint設定だけなら、確認対象のビルドが両方のSHAで一致する場合に限り、その確認結果を維持できます。同一SHAを再ビルドしても出る差や埋め込まれたコミットSHAは、該当ファイルと根拠を記録します。ビルド出力で同等性を確認できない検証は再実行し、変更分そのものにも新しいチェックとレビューを通します。現在のheadに対するCIは改めて確認します。 [Shippingの判定の持ち越し条件](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/shipping.md)
 
-スタックは、まだマージしていない最下段から `PASS` または `PASS+NOTES` が続く範囲まで着地できます。たとえばA→B→Cという依存順でAとCが合格、Bが未合格なら、今回の上限はAです。上段のPRが下段の変更を含まず、その変更を必要ともしない場合は、trunkに移して独立検証をやり直せます。マージ要求を出した後はPRを読み戻し、trunkに対する実マージを確認します。マージキューへの登録や自動マージの設定は、着地を待っている状態です。着地待ちの間はブランチとベースを固定します。下段の実マージを確認して次へ進めるときだけ、直上のPRのベースをtrunkに変えて新しいtrunkに載せ直し、検証の有効性とそのheadのチェックを再び照合します。事前に決めた上限まで着地したら止まり、範囲を広げる場合は新しい独立検証から始めます。 [Shippingのスタック処理](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/shipping.md)
+スタックは、まだマージしていない最下段から `PASS` または `PASS+NOTES` が続く範囲まで着地できます。たとえばA→B→Cという依存順でAとCが合格、Bが未合格なら、今回の上限はAです。上段のPRが下段の変更を含まず、その変更を必要ともしない場合は、trunkに移して独立検証をやり直せます。マージ要求を出した後はPRを開いて、trunkに実際にマージされたことを確かめます。マージキューへの登録や自動マージの設定は、着地を待っている状態です。着地待ちの間はブランチとベースを固定します。下段の実マージを確認して次へ進めるときだけ、直上のPRのベースをtrunkに変えて新しいtrunkに載せ直し、検証の有効性とそのheadのチェックを再び照合します。事前に決めた上限まで着地したら止まり、範囲を広げる場合は新しい独立検証から始めます。 [Shippingのスタック処理](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/shipping.md)
 
 ### 並行作業を任せる範囲を決める
 
@@ -60,9 +60,9 @@ Autopilot-fullでは依頼者が許可したキューを対象にします。計
 
 PR担当は早い段階でpushし、判断の記録を共有の保存先に残します。依頼者の合図で主担当が定期監査を起動し、記録やpushが進まない担当の実態を調べ、稼働が止まった担当を交代させます。依頼者の停止指示は全担当へ即座に伝えます。各担当は書き込みを止め、現在地を報告して、依頼者の解除を待ちます。 [Autopilot-fullの手順2・6・7](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-full.md)
 
-Autopilot-stackは同じ分担と検証を利用し、現行headのCIと有効な検証がそろった時点で人に渡します。依存する変更だけ、先に取り込むPRのブランチの上に置きます。下のPRのheadが変わったら上のPRを載せ直し、変更の内容が `git patch-id` で同じと確認できた場合に独立検証の判定を引き継ぎます。そのheadのCIは改めて確認します。 [Autopilot-stack](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-stack.md) · [Autopilot-full](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-full.md)
+Autopilot-stackは同じ分担と検証を利用し、現行headのCIと有効な検証がそろった時点で人に渡します。依存する変更だけ、先に取り込むPRのブランチの上に置きます。下のPRのheadが変わったら上のPRを載せ直し、公式手順は、`git patch-id` の一致を独立検証の判定を引き継ぐ条件に使います。`--stable` は差分内の空白を無視します。空白やベースの変化が動作に影響し得る場合は、載せ直したheadでも当該動作を確認します。そのheadのCIは改めて確認します。 [git patch-idの仕様](https://git-scm.com/docs/git-patch-id#Documentation/git-patch-id.txt---stable) · [Autopilot-stack](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-stack.md) · [Autopilot-full](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-full.md)
 
-次は未マージで渡す仕事の想定例です。この依頼に対応する実践章は、第2部の[CLIの並行PR](https://zenn.dev/h_m/books/pstack-blueprint/viewer/parallel-cli-prs)です。
+次は未マージで渡す仕事の想定例です。実際に検証した並行作業とPRの扱いは、第3部の[並行変更の実演](https://zenn.dev/h_m/books/pstack-blueprint/viewer/demo-98)で確認できます。
 
 ```text
 /poteto-mode 2件を Autopilot-stack で進めてください。
@@ -105,7 +105,7 @@ Cursorの /loop で進めてください。許可する操作は、このブラ�
 
 **中断して次へ渡す。** 再開用の記録を残して中断するように依頼された場合はPause safelyを使います。進行中の最小単位を終えるか元に戻し、配下の担当を停止します。未コミットの変更があれば今のブランチに `wip:` コミットを作り、ファイルに元の目的、確かめたこと、現在地、次の一手、主要ファイルを残します。依頼者にはメモのパス、現在のブランチ、作成したコミットがあればそのSHA、作業ツリーに未コミットの変更が残るか、最初の操作を返します。PRやpushをしたことがない作業はローカルで止めます。新しいチャットで引き継ぐ場合はメモのパスを渡します。継続する作業の手がかりに、対応するクラウド担当のURLやpush済みのブランチも使えます。Session pickupでは対象の作業領域にある記録を読み、Gitの履歴・差分と未完了事項を照合し、残りが不具合修正ならBug fix、PRの見守りならBabysitのように、残っている仕事に合う手順へ渡します。完了済みの作業を一からやり直す手間を省き、引き取る結論は元のゴールに照らして実物で確かめます。 [Pause safely](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/pause-safely.md) · [Session pickup](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/session-pickup.md)
 
-**作業領域を整理する。** Worktree cleanupでは、Gitに登録されたworktreeを監査し、容量、マージ状態、変更、最近使ったチャットなどで候補を調べます。候補は人かサイドバーで確認したピン留め中・稼働中のチャットと、そこから起動した担当の利用先に照合します。監査で安全と出ても利用中なら保留します。変更がなく、マージ済みで、使われていないと確認できた領域を整理します。未コミットの追跡済み変更は差分を示して判断を待ちます。片付けた後は空き容量とworktree一覧を読み戻し、整理した場所と保留理由を報告します。 [Worktree cleanup](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/worktree-cleanup.md)
+**作業領域を整理する。** Worktree cleanupでは、Gitに登録されたworktreeを監査し、容量、マージ状態、変更、最近使ったチャットなどで候補を調べます。候補は人かサイドバーで確認したピン留め中・稼働中のチャットと、そこから起動した担当の利用先に照合します。監査で安全と出ても利用中なら保留します。変更がなく、マージ済みで、使われていないと確認できた領域を整理します。未コミットの追跡済み変更は差分を示して判断を待ちます。片付けた後は空き容量とworktree一覧を改めて確認し、整理した場所と保留理由を報告します。 [Worktree cleanup](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/worktree-cleanup.md)
 
 ### 分担と長時間作業の2原則
 
@@ -116,4 +116,4 @@ Cursorの /loop で進めてください。許可する操作は、このブラ�
 
 [Guard the Context Window](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-guard-the-context-window/SKILL.md) · [Never Block on the Human](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-never-block-on-the-human/SKILL.md) · [Session pickup](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/session-pickup.md)
 
-[機能地図に戻る](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map) · [第7章　自分の開発への拡張](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack) · [第12章　CLIの並行PR](https://zenn.dev/h_m/books/pstack-blueprint/viewer/parallel-cli-prs)
+[機能地図に戻る](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map) · [第8章　自分の開発への拡張](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack) · [第98章　並行変更とPR](https://zenn.dev/h_m/books/pstack-blueprint/viewer/demo-98)

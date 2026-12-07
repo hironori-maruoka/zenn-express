@@ -1,6 +1,6 @@
 title: "pstackの設計図 ── 手順・スキル・原則がつながる仕組み"
-summary: "pstackの機能地図から、プレイブック・スキル・原則の関係を読み解く。Claude Codeで実演した図書返却の修正と対照比較、展示会案内の並行試作、CLIの並行PRを通じて、依頼から検証・引き渡しまでを追う。"
-topics: ["pstack", "cursor", "claudecode", "ai", "ソフトウェア開発"]
+summary: "pstackの全体像、22のプレイブック・35のスキル・24の原則、Claude CodeとCodexでの実演。"
+topics: ["pstack", "claudecode", "ai", "ソフトウェア開発"]
 published: true
 price: 0
 chapters:
@@ -12,11 +12,95 @@ chapters:
   - verification
   - delegation-and-handoff
   - extending-pstack
-  - practice
-  - library-return-fix
-  - library-return-verification
-  - without-pstack
-  - exhibition-arena
-  - parallel-cli-prs
-  - quick-setup
-  - function-index
+  - topic-9-investigation
+  - topic-10-runtime-forensics
+  - topic-11-trace-forensics
+  - topic-12-feature
+  - topic-13-bug-fix
+  - topic-14-perf-issue
+  - topic-15-hillclimb
+  - topic-16-refactoring
+  - topic-17-prototype
+  - topic-18-visual-parity
+  - topic-19-authoring-a-skill
+  - topic-20-eval
+  - topic-21-opening-a-pr
+  - topic-22-babysit
+  - topic-23-shipping
+  - topic-24-autopilot-full
+  - topic-25-autopilot-stack
+  - topic-26-autonomous-run
+  - topic-27-pause-safely
+  - topic-28-multi-phase-plan
+  - topic-29-session-pickup
+  - topic-30-worktree-cleanup
+  - topic-31-poteto-mode
+  - topic-32-setup-pstack
+  - topic-33-poteto-help
+  - topic-34-in-your-own-words
+  - topic-35-sharpen
+  - topic-36-reframe
+  - topic-37-figure-it-out
+  - topic-38-how
+  - topic-39-why
+  - topic-40-teach
+  - topic-41-recall
+  - topic-42-ketchup
+  - topic-43-ketchup-video
+  - topic-44-architect
+  - topic-45-arena
+  - topic-46-swarm
+  - topic-47-interrogate
+  - topic-48-blast-radius
+  - topic-49-tdd
+  - topic-50-typescript-best-practices
+  - topic-51-no-comments
+  - topic-52-unslop
+  - topic-53-bro
+  - topic-54-technical-writing
+  - topic-55-benchmark-checklist
+  - topic-56-statechart
+  - topic-57-create-verification-skill
+  - topic-58-maintain-verification-skill
+  - topic-59-create-formal-verification-skill
+  - topic-60-maintain-formal-verification-skill
+  - topic-61-automate-me
+  - topic-62-reflect
+  - topic-63-correct
+  - topic-64-make-bot-ui
+  - topic-65-show-me-your-work
+  - topic-66-laziness-protocol
+  - topic-67-foundational-thinking
+  - topic-68-redesign-from-first-principles
+  - topic-69-attack-the-premise
+  - topic-70-subtract-before-you-add
+  - topic-71-minimize-reader-load
+  - topic-72-outcome-oriented-execution
+  - topic-73-experience-first
+  - topic-74-exhaust-the-design-space
+  - topic-75-build-the-lever
+  - topic-76-model-the-domain
+  - topic-77-boundary-discipline
+  - topic-78-type-system-discipline
+  - topic-79-make-operations-idempotent
+  - topic-80-migrate-callers-then-delete-legacy-apis
+  - topic-81-separate-before-serializing-shared-state
+  - topic-82-prove-it-works
+  - topic-83-fix-root-causes
+  - topic-84-sequence-verifiable-units
+  - topic-85-test-behavior-not-implementation
+  - topic-86-explain-the-number
+  - topic-87-guard-the-context-window
+  - topic-88-never-block-on-the-human
+  - topic-89-encode-lessons-in-structure
+  - demo-90
+  - demo-91
+  - demo-92
+  - demo-93
+  - demo-94
+  - demo-95
+  - demo-96
+  - demo-97
+  - demo-98
+  - demo-99
+  - demo-100

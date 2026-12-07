@@ -206,14 +206,14 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 | 地図の領域 | 何が分かるか | 本書の入口 |
 | --- | --- | --- |
 | 依頼から完了まで | 目的と合格条件を、作業リスト、実行、証拠へどうつなげるか | [依頼の入口](https://zenn.dev/h_m/books/pstack-blueprint/viewer/poteto-mode) |
-| 22のプレイブック | 調査・診断、開発・改善、スキル開発、PR・出荷、長時間・引き継ぎの仕事をどの順序で進めるか | [機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)、[分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff) |
-| 35の機能スキル | 依頼を整え、調査し、設計・試作・レビューし、実装と文章を整え、実動作を検証し、運用を改善するための手段 | [機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)、[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification) |
+| 22のプレイブック | 調査・診断、開発・改善、スキル開発、PR・出荷、長時間・引き継ぎの仕事をどの順序で進めるか | [個別項目の索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map#項目から引く)、[分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff) |
+| 35の機能スキル | 依頼を整え、調査し、設計・試作・レビューし、実装と文章を整え、実動作を検証し、運用を改善するための手段 | [個別項目の索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map#項目から引く)、[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification) |
 | 24の原則 | 方針をどう選び、どんな根拠で判断するか | [開発と改善](https://zenn.dev/h_m/books/pstack-blueprint/viewer/development)、[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification)、[分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff)、[拡張](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack) |
-| 導入・呼び出し | Cursorは `/poteto-mode`、Claude Codeは `/pstack:poteto-mode` が入口。役割ごとのモデル設定に対応する | [最小セットアップ](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup) |
+| 導入・呼び出し | Cursorは `/poteto-mode`、Claude Codeは `/pstack:poteto-mode` が入口。役割ごとのモデル設定に対応する | [Claude Codeで試す](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack#claude-codeで試す) |
 | 分担・検証・長時間作業 | 主担当が成果を引き取り、調査や実装を委任する。実動作の確認と判断の記録が、担当をまたぐ作業を支える | [分担と引き渡し](https://zenn.dev/h_m/books/pstack-blueprint/viewer/delegation-and-handoff)、[検証](https://zenn.dev/h_m/books/pstack-blueprint/viewer/verification) |
 | 外部連携・自動化・拡張 | 操作用の `cursor-team-kit` は別配布。Claude Codeでは利用可能な操作手段を用意する。自動化の条件もホストごとに異なる | [拡張](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack) |
 
-個別の名前から探すときは[機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)を開いてください。
+個別の名前から探すときは[個別項目の索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map#項目から引く)を開いてください。
 
 ### プレイブックは、仕事全体の順序を決める
 
@@ -235,7 +235,7 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 >
 > 修正前後で同じ貸出Aを二度返し、在庫が修正前は10→11→12冊、修正後は10→11→11冊と変化することを確かめてください。修正後は続けて未返却の貸出Bを返し、Aをもう一度送っても、在庫が12冊のままでA・Bの更新が各1回であることを確かめてください。初期状態から貸出Bを一度返す通常返却も、10→11冊になることを確認してください。
 >
-> 各ケースの貸出IDと要求の受付回数が分かるログ、在庫の更新回数、各操作で在庫を読み戻した画面を添えてください。作業はローカル検証までです。
+> 各ケースの貸出IDと要求の受付回数が分かるログ、在庫の更新回数、各操作の直後に在庫を確認した画面を添えてください。作業はローカル検証までです。
 
 この依頼を `/poteto-mode` に渡したとき、どこに三つの要素が現れるかを見てみます。以下は仕組みを説明するための想定です。実際のログは実践編で扱います。
 
@@ -252,7 +252,7 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 - 機能追加なら、新しい操作と影響範囲の既存操作が通った実行結果。
 - 試作なら、同じ条件で各案を動かした画面や計測値、共通の比較基準、観測結果を踏まえて案を選んだ理由。
 
-ほかの仕事は[機能索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/function-index)に載っています。 [プレイブックの選び方](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-happens-to-your-prompt) · [Prototypeの比較手順](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/prototype.md)
+ほかの仕事は[個別項目の索引](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map#項目から引く)に載っています。 [プレイブックの選び方](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-happens-to-your-prompt) · [Prototypeの比較手順](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/prototype.md)
 
 ## pstackで何が変わるか
 
@@ -260,12 +260,106 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 
 プレイブックや停止条件はエージェントに渡す指示です。たとえばPRの作成を確実に防ぐには、ホストの権限で外部への書き込みを制限します。 [Claude Codeの指示と実行制御](https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions)
 
-同僚に一言で伝えるなら、**「pstackは、AIに開発を任せる手順・分担・検証を再利用し、変更を必要な範囲に絞り、実行の証拠で成果を引き取れるようにする」**です。[実践編の対照](https://zenn.dev/h_m/books/pstack-blueprint/viewer/without-pstack)では、同じ課題で人が何を追加で指示したかを比べます。
+同僚に一言で伝えるなら、**「pstackは、AIに開発を任せる手順・分担・判断・検証を再利用し、変更を必要な範囲に絞り、実行の証拠で成果を引き取れるようにする」**です。[帳票スキルの実演](https://zenn.dev/h_m/books/pstack-blueprint/viewer/demo-96)では、同じ依頼に対してスキルの有無で結果がどう変わるかを測っています。
 
 ## 本体と実行環境の境界
 
 地図の「外部連携（コード整理1・操作2）」は別配布の `cursor-team-kit` にあります。コード整理の1件が `/deslop` で、図の小さな「35＋1」の「1」に当たります。操作用の2件は `control-cli` と `control-ui` です。CursorがClaude Code向けに公開する `cursor-plugins` の配布一覧に `cursor-team-kit` は含まれません。この導入経路で同じ画面を検証する場合、Claude Codeで使える操作ツールを別に用意します。 [本体が参照する別配布の機能](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/README.md#not-shipped-here) · [Claude Code向けの配布一覧](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/.claude-plugin/marketplace.json)
 
-実行環境によって使える機能は変わります。Claude Codeでの入口は `/pstack:poteto-mode` です。作業リストには、そのセッションで `TodoWrite` が使えればそれを使い、使えなければ応答に一覧を載せて工程ごとに更新します。Cursor Automationsの起動など、Cursor専用の工程は省略されます。使える機能やモデルは[最小セットアップ](https://zenn.dev/h_m/books/pstack-blueprint/viewer/quick-setup)、プロジェクト固有の検証や自動化は[拡張の章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack)で扱います。 [Claude Codeアダプター](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+実行環境によって使える機能は変わります。Claude Codeでの入口は `/pstack:poteto-mode` です。作業リストには、そのセッションで `TodoWrite` が使えればそれを使い、使えなければ応答に一覧を載せて工程ごとに更新します。Cursor Automationsの起動など、Cursor専用の工程は省略されます。使える機能やモデルは[Claude Codeで試す](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack#claude-codeで試す)、プロジェクト固有の検証や自動化は[拡張の章](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack)で扱います。 [Claude Codeアダプター](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
 
 次章では[依頼を作業に変える `/poteto-mode`](https://zenn.dev/h_m/books/pstack-blueprint/viewer/poteto-mode)を取り上げ、何を依頼文に書くと、成果と完了条件が伝わるかを見ます。
+
+## 項目から引く
+
+第2部の個別解説は次の一覧から開けます。各章に、使う場面、固定版の定義、実演で観察する点を載せています。
+
+:::details プレイブック 22件
+- [Investigation](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-9-investigation)
+- [Runtime forensics](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-10-runtime-forensics)
+- [Trace forensics](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-11-trace-forensics)
+- [Feature](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-12-feature)
+- [Bug fix](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-13-bug-fix)
+- [Perf issue](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-14-perf-issue)
+- [Hillclimb](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-15-hillclimb)
+- [Refactoring](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-16-refactoring)
+- [Prototype](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-17-prototype)
+- [Visual parity](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-18-visual-parity)
+- [Authoring a skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-19-authoring-a-skill)
+- [Eval](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-20-eval)
+- [Opening a PR](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-21-opening-a-pr)
+- [Babysit](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-22-babysit)
+- [Shipping](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-23-shipping)
+- [Autopilot-full](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-24-autopilot-full)
+- [Autopilot-stack](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-25-autopilot-stack)
+- [Autonomous run](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-26-autonomous-run)
+- [Pause safely](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-27-pause-safely)
+- [Multi-phase plan](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-28-multi-phase-plan)
+- [Session pickup](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-29-session-pickup)
+- [Worktree cleanup](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-30-worktree-cleanup)
+:::
+
+:::details 機能スキル 35件
+- [/poteto-mode](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-31-poteto-mode)
+- [/setup-pstack](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-32-setup-pstack)
+- [/poteto-help](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-33-poteto-help)
+- [/in-your-own-words](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-34-in-your-own-words)
+- [/sharpen](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-35-sharpen)
+- [/reframe](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-36-reframe)
+- [/figure-it-out](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-37-figure-it-out)
+- [/how](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-38-how)
+- [/why](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-39-why)
+- [/teach](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-40-teach)
+- [/recall](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-41-recall)
+- [/ketchup](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-42-ketchup)
+- [/ketchup-video](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-43-ketchup-video)
+- [/architect](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-44-architect)
+- [/arena](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-45-arena)
+- [/swarm](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-46-swarm)
+- [/interrogate](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-47-interrogate)
+- [/blast-radius](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-48-blast-radius)
+- [/tdd](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-49-tdd)
+- [/typescript-best-practices](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-50-typescript-best-practices)
+- [/no-comments](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-51-no-comments)
+- [/unslop](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-52-unslop)
+- [/bro](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-53-bro)
+- [/technical-writing](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-54-technical-writing)
+- [/benchmark-checklist](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-55-benchmark-checklist)
+- [/statechart](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-56-statechart)
+- [/create-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-57-create-verification-skill)
+- [/maintain-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-58-maintain-verification-skill)
+- [/create-formal-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-59-create-formal-verification-skill)
+- [/maintain-formal-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-60-maintain-formal-verification-skill)
+- [/automate-me](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-61-automate-me)
+- [/reflect](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-62-reflect)
+- [/correct](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-63-correct)
+- [/make-bot-ui](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-64-make-bot-ui)
+- [/show-me-your-work](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-65-show-me-your-work)
+:::
+
+:::details 原則 24件
+- [laziness-protocol](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-66-laziness-protocol)
+- [foundational-thinking](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-67-foundational-thinking)
+- [redesign-from-first-principles](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-68-redesign-from-first-principles)
+- [attack-the-premise](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-69-attack-the-premise)
+- [subtract-before-you-add](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-70-subtract-before-you-add)
+- [minimize-reader-load](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-71-minimize-reader-load)
+- [outcome-oriented-execution](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-72-outcome-oriented-execution)
+- [experience-first](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-73-experience-first)
+- [exhaust-the-design-space](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-74-exhaust-the-design-space)
+- [build-the-lever](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-75-build-the-lever)
+- [model-the-domain](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-76-model-the-domain)
+- [boundary-discipline](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-77-boundary-discipline)
+- [type-system-discipline](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-78-type-system-discipline)
+- [make-operations-idempotent](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-79-make-operations-idempotent)
+- [migrate-callers-then-delete-legacy-apis](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-80-migrate-callers-then-delete-legacy-apis)
+- [separate-before-serializing-shared-state](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-81-separate-before-serializing-shared-state)
+- [prove-it-works](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-82-prove-it-works)
+- [fix-root-causes](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-83-fix-root-causes)
+- [sequence-verifiable-units](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-84-sequence-verifiable-units)
+- [test-behavior-not-implementation](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-85-test-behavior-not-implementation)
+- [explain-the-number](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-86-explain-the-number)
+- [guard-the-context-window](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-87-guard-the-context-window)
+- [never-block-on-the-human](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-88-never-block-on-the-human)
+- [encode-lessons-in-structure](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-89-encode-lessons-in-structure)
+:::
