@@ -2,56 +2,70 @@
 title: "プレイブック 08 Refactoring ── 振る舞いを保つ内部変更"
 ---
 
-既存の動作を観測可能なテストで固定してから、内部構造を移す。旧APIは呼び出し元と一緒に片付ける。
+## 概要
 
-## 使うとき
-
-利用者に見える機能を変える箇所は独立した Feature や Bug fix に分ける。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 08 Refactoring |
+| 何ができるか | 既存の動作を観測可能なテストで固定してから、内部構造を移す。旧APIは呼び出し元と一緒に片付ける。 |
+| 使うとき | 利用者が観測できる振る舞いを保ちながら、内部の設計やAPIを移すとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Refactoring は「外から見える振る舞いを保ちながら内部構造を変えること」。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/refactoring.md) |
 
 ## 実演
 
-この実演では、配送ジョブの内部APIを移し、利用者から見える結果を保つ場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　配送ジョブの内部APIを移した差分を確認する。
 
-1. 旧CLIに cancel complete を渡して基準を記録する。
-2. すべての呼び出し元を新しい状態遷移に寄せ、旧APIを削除する。
-3. 同じイベント列を新CLIに渡し、移行用テストを実行する。
+**実行する理由**　呼び出し先の整理で、取消や配達など既存利用者の操作結果が変わっていないかを確かめるためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 配送ジョブの内部APIの移行が途中です。
+>
+> 移行前後で同じ操作とテストを実行し、外から見える結果を比べてください。
+>
+> 残っている呼び出し元と、実行できなかった検査を挙げてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 配送の内部移行の続きです。refactoring と migrate-callers-then-delete-legacy-apis の実ファイルを確認し、現在の作業ファイルを点検して、移行前の呼び出しと同じ結果かをテストしてください。実装済み・未実装と、型の検査を実際にできたかを証拠で分けて報告してください。仕様変更はしない。
+
+:::
+
+### コマンド実行後の流れ
+
+![配送の内部を替えても、取消結果は同じ。旧CLI。cancel complete → cancelled。内部の移行。呼び出しを新APIへ。新CLI。cancel complete → cancelled。](/images/pstack-blueprint/illustrations/topic-16-refactoring.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　移行後のCLIの入口を読む"] --> S2["2　旧APIへの参照が残る場所を調査"]
+    S2 --> S3["3　旧・新CLIに同じ入力を渡す"]
+```
+
+1. **移行後のCLIの入口を読む。** 移行後の状態で点検を依頼する。この時点で `run.mjs` は新しい状態遷移APIを使っている。
+2. **旧APIへの参照が残る場所を調査。** 旧APIへの参照を検索し、リポジトリ内の実行コードには残らず、残った説明用の参照を区別する。
+3. **旧・新CLIに同じ入力を渡す。** 旧・新CLIに同じ入力を渡し、移行用テストを実行する。
 
 ### 実行結果
 
-旧・新CLIとも cancelled。移行用テスト9件が合格し、教材PR #10でも確認できた。
+移行後の確認では、旧・新CLIとも `cancel complete` に `cancelled` を返し、移行用テスト9件が通った。型検査はこのセッションで実行できなかった。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node .baseline-check/run.mjs cancel complete
-node run.mjs cancel complete
-node --test test/characterization.test.mjs test/step.test.mjs
+```text
+ℹ fail 0
+cancelled
+ℹ pass 9
 ```
 
-特性化テストを旧・新の両方に適用します。旧版のコピーはルートを分けるため、テストファイルを変更せずそのまま実行できます。
+## 補足
 
-```bash
-mkdir -p .baseline-check/test
-cp test/characterization.test.mjs .baseline-check/test/
-node --test .baseline-check/test/characterization.test.mjs
-node --test test/characterization.test.mjs
-```
-
-両方で同じCLIの標準出力と状態遷移を確かめられます。この章の `test/step.test.mjs` は移行後のAPIに対する追加検査です。
-
-章から抽出した教材での確認結果は、旧版5件合格、新版5件合格です。`new URL("../run.mjs", import.meta.url)` で、テストファイルの一つ上にあるCLIの絶対パスを指定します。コピー側は `.baseline-check/run.mjs`、元のファイルは作業ルートの `run.mjs` を起動しました。両方とも引数がない場合に出力なし、`bogus` では `ready`、`cancel complete` では `cancelled` です。
-
-## 判断の要点
-
-変えてよい内部構造と保つべき振る舞いを、着手前に切り分ける。
-
-## 教材ファイル
+`cancel complete` は取消後に完了イベントが届く入力。`cancelled` が維持されるかを確かめた。
 
 :::details step.mjs
 
@@ -263,5 +277,3 @@ test("unknown input is dropped at the boundary, never reaching step", () => {
 ```
 
 :::
-
-[プレイブック「Refactoring」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/refactoring.md)

@@ -2,23 +2,56 @@
 title: "スキル 26 /statechart ── 状態と反例を可視化する"
 ---
 
-モデル検査または証明の結果から、状態の図や反例を読者が追える形にする。
+## 概要
 
-## 使うとき
-
-画面上の実動作の検査や単体テストを置き換えるものではない。
-
-Claude Codeの入口名は `/pstack:statechart` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 26 `/statechart` |
+| 何ができるか | モデル検査または証明の結果から、状態の図や反例を読者が追える形にする。 |
+| 使うとき | 競合する操作の順序など、状態遷移の組み合わせを探索し、成立や反例を図で読むとき。 |
+| 呼び出し方 | `/pstack:statechart` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Statechart は「状態と遷移を表す図」。pstackでは形式モデルの検査と、状態図や反例の表示に使います。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/statechart/SKILL.md) |
 
 ## 実演
 
-この実演では、二人が同じ部屋を選べるとき、確定を二重にできるかを状態図で調べる場面を扱います。
+### 実行環境
 
-### 操作
+有界TLA+モデルをJavaのTLCで検査し、結果をレポートで確認。
 
-1. 一枠、利用者u1・u2、選択・確定をTLA+にする。
-2. /pstack:statechart の実行入口からTLCを呼ぶ。
-3. 空き確認を外したモデルでも実行し、最短反例を読む。
+### コマンドの概要と意図
+
+**コマンド概要**　同じ会議室を二重に確定できないか状態遷移で調べる。
+
+**実行する理由**　二人の操作順を画面で一通り試すだけでは、見落とした順序で二重予約が起きる可能性があるためです。
+
+**実務での入力例**
+
+> `/pstack:statechart` 二人が同じ部屋を確定するとき、両方が予約済みにならないことを確認したいです。
+>
+> 操作順を探索できる小さなモデルと、二重確定が起きる負例を分けて用意してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:statechart この教材の予約で、2人が同じ枠を確定しようとしたときに2人とも確定済みにならないことを調べたい。固定版 statechart の定義を読み、TLCに渡せる有界TLA+モデルと設定を model/ に置いてください。両人の操作順を探索できる正しいモデルと、現状態の確認を省いた反例用モデルを分離してください。TLCはGUIと分離して著者が実行します。実行しない場合は結果を作らないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![予約モデルで、同じ枠を二人が確定できるか調べる。確定時に空きを再確認。探索は10状態・14ステップ。探索範囲で二重確定なし。空き確認を省く。探索は9状態・13ステップ。最短反例は4操作：二人が選び、二人とも確定。](/images/pstack-blueprint/illustrations/topic-56-statechart.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　一枠を二人が確定するモデルを用意"] --> S2["2　著者がJava環境でTLCを実行"]
+    S2 --> S3["3　正常モデルと最短の二重確定を比較"]
+```
+
+1. **一枠を二人が確定するモデルを用意。** Claude Codeが一枠、利用者2人、選択・確定を表すTLA+モデルと反例用モデルを用意する。
+2. **著者がJava環境でTLCを実行。** モデル作成の対話ではTLCを実行できなかったため、著者が別にJava環境で実行する。同梱シェルは改行コードで止まったため、同梱の `statechart.ts` を直接使う。
+3. **正常モデルと最短の二重確定を比較。** 基準モデルの成立条件と、空き確認を外した場合の最短反例を別々に確認する。
 
 ### 実行結果
 
@@ -26,30 +59,16 @@ Claude Codeの入口名は `/pstack:statechart` です。登録や権限で実�
 
 ![空き確認を省いた場合の最短反例](/images/pstack-blueprint/ch91/counterexample.png)
 
-## この章で追試する
+**既存の実行ログ（抜粋）**
 
-Node.js 24、Java、TLA+ Tools v1.7.4 の tla2tools.jar を使います。TLA2TOOLS にJARの絶対パス、PSTACK_PLUGIN_DIR に固定版配布物の harness/pstack/claude-code の絶対パスを設定してください。必要なら JAVA にjava実行ファイルの絶対パスを設定します。各 --out は新しい出力先を使い、出力内の report.md で成立と反例を確認します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-node --disable-warning=ExperimentalWarning "$PSTACK_PLUGIN_DIR/skills/statechart/scripts/statechart.ts" SlotBooking.tla --config SlotBooking.cfg --out verified-SlotBooking
-node --disable-warning=ExperimentalWarning "$PSTACK_PLUGIN_DIR/skills/statechart/scripts/statechart.ts" SlotBookingNoCheck.tla --config SlotBookingNoCheck.cfg --out failed-SlotBooking
+```text
+## NoDoubleConfirm breaks
+The shortest path has 4 steps:
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:statechart を使ってください。目的は「二人が同じ部屋を選べるとき、確定を二重にできるかを状態図で調べる」です。一枠、利用者u1・u2、選択・確定をTLA+にする。入力、判断根拠、確認できた範囲を返してください。
-
-モデルは確認と予約状態の更新を一つの原子的な遷移にしています。実システムで同じ保証が必要なら、保存先でも確認と更新が割り込まれずに行われることを別に確かめます。
-
-成立は `verified-SlotBooking/tlc.out` の `Model checking completed. No error has been found.` と、`report.md` の成立項目で確認します。固定版のラッパーを追試した環境では、成立のレポートでも終了コード1でした。反例は別出力の `NoDoubleConfirm breaks` と最短経路を見て判定します。
-
-## 判断の要点
-
-画面の一人の操作確認と、モデルが調べた二人の順序は異なる証拠。
-
-## 教材ファイル
+TLA+は状態や遷移を記述する。TLCは可能な操作の順序を探索する検査器。
 
 :::details SlotBooking.tla
 
@@ -211,5 +230,3 @@ INVARIANT NoDoubleConfirm
 ```
 
 :::
-
-[機能スキル「/statechart」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/statechart/SKILL.md)

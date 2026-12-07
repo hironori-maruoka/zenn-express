@@ -2,59 +2,75 @@
 title: "原則 24 encode-lessons-in-structure ── 学んだことを仕組みに残す"
 ---
 
-思い出さないと守れない知見を、型、構造、実行できる検査に反映する。
+## 概要
 
-## 使うとき
-
-過去にミスした入力が実際に拒否されるところまで確認する。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 24 encode-lessons-in-structure |
+| 何ができるか | 思い出さないと守れない知見を、型、構造、実行できる検査に反映する。 |
+| 使うとき | 過去の失敗から得た注意事項を、次回も効く入力規約・型・検査に残すとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Encode は「形にして組み込む」、structure は「仕組み」。注意事項を入力や検査に落とし込む名前です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-encode-lessons-in-structure/SKILL.md) |
 
 ## 実演
 
-この実演では、帳票の単位を毎回注意しても抜ける問題を、工程そのものに反映する場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　帳票の書き漏れ対策をスキルと検査に組み込む。
 
-1. 入力にcurrencyを持たせ、スキルに出力必須と書く。
-2. チェック処理で単位欠落を模した二つの合成例と正常例を試す。
-3. 帳票生成後やCIで同じチェックを使えるようにする。
+**実行する理由**　次の担当に口頭で同じ注意を繰り返さなくても、単位の漏れやゼロの行の扱いを記録と検査で引き継げるためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 日報で単位の抜けが続きました。
+>
+> 帳票スキルに単位と行数のルールを入れ、出力を検査する仕組みを追加してください。
+>
+> ゼロを含む正しい出力は合格することも確かめてください。
+
+:::details 実演で使った入力（当時の記録）
+
+**入力 1**
+
+> /pstack:poteto-mode 日次帳票の専用スキルを設計してください。固定版 authoring-a-skill、build-the-lever、encode-lessons-in-structure の定義を読み、Cursor内蔵create-skillがない場合はその差を明記して、report-skill/SKILL.md と再実行可能な検査を作ってください。単位の欠落を検出し、ゼロを見落とさないことを確認してください。リモート投稿はしません。
+
+**入力 2**
+
+> /pstack:correct 固定版 correct、automate-me、teach を実ファイルで読み、模擬インシデント2件の共通原因に対する再発防止を実行してください。単位がない出力と0を含む正しい出力で検査が異なる結果になるようにし、具体的にどこを直したか説明してください。個人モードの作成は関連する記録から導き、内蔵create-skillの連携がない場合は代替を明記、teachの解説は別枠にしてください。
+
+:::
+
+### コマンド実行後の流れ
+
+![単位が落ちた経験を、次回の手順と検査に残す。見つけた問題。日次・週次で単位が欠落。仕組みへ反映。帳票スキルと検査に単位を追加。継続して確認。欠落2件を拒否。PR #11のCIも通過。](/images/pstack-blueprint/illustrations/topic-89-encode-lessons-in-structure.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　単位の条件をスキルと検査に組み込む"] --> S2["2　欠落の原因を見て起動は承認待ち"]
+    S2 --> S3["3　後続で欠落例・正常例・CIを確認"]
+```
+
+1. **単位の条件をスキルと検査に組み込む。** Claude Codeが、通貨単位を入力・出力規約・チェッカーに通して扱う帳票スキルを用意する。
+2. **欠落の原因を見て起動は承認待ち。** 別の対話で欠落事例を比較する。検査スクリプトの起動が承認待ちになり、この対話中の修正とテストは行われなかった。
+3. **後続で欠落例・正常例・CIを確認。** 著者が後続の教材検査で欠落例と正常例を検査し、教材PR #11 のCIでも同じ検査入口を確認する。
 
 ### 実行結果
 
 単位が欠落した合成例2件は拒否され、正常例は通った。教材PR #11でチェッカーのCIを確認した。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-チェッカーの追試はBashとPython 3.9以降で行います。Claude Codeで帳票生成を試す場合は、登録ありの作業場所で report-skill の SKILL.md と check_report.py を .claude/skills/report-skill/ に置き、SKILL.md に書かれたチェッカーのパスもその場所へ合わせます。比較する登録なしの場所にも同じ data.json と docs/incidents.md を置きます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-bash report-skill/test.sh
+```text
+NG: 単位の行が1件必要
+OK
 ```
 
-二つのNG入力は過去の模擬事例の共通条件を残した追試用です。AとBの値と件数は合っているので、単位の欠落だけで落ちることが分かります。
+## 補足
 
-```bash
-python3 report-skill/check_report.py data.json cases/daily-no-unit.md
-python3 report-skill/check_report.py data.json cases/weekly-no-unit.md
-python3 report-skill/check_report.py data.json cases/with-unit.md
-```
-
-日次と週次はどちらも単位欠落の指摘で終了コード1、正常例は `OK` で終了コード0です。
-
-`records/history-test.txt` は当時の合成履歴2件のコミットID、各終了コード、正常例の結果です。掲載の `cases/` は同じ欠落を試すために組み直した教材です。
-
-教材PR #11の `chapter-exercises` ワークフローはheadの `f62e8b93d820fc1868f4bc261e6d7402ab2fb0fd` をチェックアウトし、 `lessons/96-skill/check.sh` から `bash report-skill/test.sh` を実行しました。`records/pr11-ci.txt` にCIログの抜粋を載せています。自分のリポジトリで再利用するなら、ワークフローを `.github/workflows/` に置き、教材の `report-skill/`、`data.json`、`docs/` と `ci/check.sh` の内容を `lessons/96-skill/` に置きます。`ci/check.sh` はコピー先では `check.sh` にします。
-
-掲載のワークフローには、途中の教材が失敗したらその場でCIを止める `set -e` を明示しました。`records/pr11-ci.txt` は元のGitHub実行の記録です。
-
-## 判断の要点
-
-「次から注意する」を、違反すると検査で止まり、使い回せる条件に変える。
-
-## 教材ファイル
+入力データに通貨単位を持ち、スキルで表示を要求し、チェッカーが欠落を検出する。
 
 :::details records/pr11-ci.txt
 
@@ -327,5 +343,3 @@ B: 0128週次も金額の単位を明示せず差戻し。
 ```
 
 :::
-
-[原則「encode-lessons-in-structure」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-encode-lessons-in-structure/SKILL.md)

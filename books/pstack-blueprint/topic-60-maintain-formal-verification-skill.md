@@ -2,58 +2,81 @@
 title: "スキル 30 /maintain-formal-verification-skill ── 形式検証を維持する"
 ---
 
-仕様変更が影響する性質と状態を見直し、適切な条件で検証をやり直す。
+## 概要
 
-## 使うとき
-
-現実の実装への適用範囲は別途説明が必要。
-
-Claude Codeの入口名は `/pstack:maintain-formal-verification-skill` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 30 `/maintain-formal-verification-skill` |
+| 何ができるか | 仕様変更が影響する性質と状態を見直し、適切な条件で検証をやり直す。 |
+| 使うとき | 検証対象の実装や仕様が変わった後に、検証モデル・検査・対象コミットをそろえ直すとき。 |
+| 呼び出し方 | `/pstack:maintain-formal-verification-skill` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Maintain formal verification skill は、既存の形式検証スキルを実装の変更に合わせて保守するという名前です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/maintain-formal-verification-skill/SKILL.md) |
 
 ## 実演
 
-この実演では、配送に再試行を追加した後、形式モデルとコードを同期する場面を扱います。
+### 実行環境
 
-### 操作
+正常モデルを著者が検査したTLCレポートを用意済み。検証には別のJava環境を使用。
 
-1. 再試行実装の各選択を直接読んで相違を探す。
-2. Javaを用意した環境でTLCを実行し、状態と非自己遷移を実装側と突き合わせる。
-3. 同期したコミットを検査資料に残す。改稿時の追試では、同じ遷移規則を破った負例も別フォルダーで試す。
+### コマンドの概要と意図
+
+**コマンド概要**　再試行の追加後に配送コードと形式モデルを照合する。
+
+**実行する理由**　古い合格記録が変更後の実装まで保証するように読まれないよう、現行の分岐・検査・保証範囲を確認するためです。
+
+**実務での入力例**
+
+> `/pstack:maintain-formal-verification-skill` 配送ジョブに再試行を追加しました。
+>
+> 新しい分岐と形式モデルを照合し、既存テストと追加テストを実行してください。
+>
+> TLCの既存記録と今回の実測を分け、保証範囲を残してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:maintain-formal-verification-skill 先に製品側作業として教材 retry-release/step-retry.mjs と retry-release/step-retry.test.mjs が追加され、再試行が実装されました。固定版 /maintain-formal-verification-skill とアダプターを読み、変更した分岐と formal/DeliveryRetry.tla の対応、既存9件＋新4件の検査、新しいモデルの成立/失敗の外部実測、保証範囲を整理してください。コード・既存のスキル・やりとり原本は編集しないで、照合の記録 retry-release/verification-sync.md を一つ作る。bashで許可されるなら node --test retry-release/step-retry.test.mjs を実行し、結果を記録。TLCは著者の別実施ログを参照し、自分が走らせていない場合はそう明記。外部操作なし。
+
+:::
+
+### コマンド実行後の流れ
+
+![モデルと実装の配達条件を、変更後も揃える。モデルを探索。再試行も含む配送の状態を調べる。実装のグラフと照合。自己ループとイベント名を除く。13状態・16遷移が一致。条件を壊した版。TLCの反例とテスト失敗。](/images/pstack-blueprint/illustrations/topic-60-maintain-formal-verification-skill.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　Claude Codeが分岐とNodeテストを確認"] --> S2["2　照合結果を記録しTLC再検査は保留"]
+    S2 --> S3["3　後続で到達グラフと負例を検査"]
+```
+
+1. **Claude Codeが分岐とNodeテストを確認。** Claude Codeが再試行を加えた実装の分岐をモデルと照合し、Node.jsの既存9件と新規4件を実行する。
+2. **照合結果を記録しTLC再検査は保留。** Claude Codeが照合結果を `verification-sync.md` に記録する。この対話ではJavaが使えず、対象コードより古いTLCレポートを参照し、TLCでの再検査は保留とする。
+3. **後続で到達グラフと負例を検査。** 著者が後続の検査で、自己ループを除いた到達グラフをイベント名なしで実装と照合する。再試行中に配達できるように壊した版では、TLCとNode.jsのテストが違反を検出する。
 
 ### 実行結果
 
-ラベルなしの到達グラフで13状態・16遷移が一致し、同期先として 51f3409 を記録した。
+Claude Codeが実行したNode.jsのテストは13件すべて合格しました。後続の検査では、到達状態と遷移先が13状態と16遷移で一致し、同期先を `51f3409` と記録しました。負例ではTLCが `DeliveredOnlyFromDispatching` の違反を検出し、Node.jsのテストは2件が失敗しました。元に戻すと4件すべて合格しました。
 
-## この章で追試する
+**後続のグラフ照合ログ（抜粋）**
 
-Node.js 24、Java、TLA+ Tools v1.7.4 の tla2tools.jar を使います。TLA2TOOLS にJARの絶対パス、PSTACK_PLUGIN_DIR に固定版配布物の harness/pstack/claude-code の絶対パスを設定してください。必要なら JAVA にjava実行ファイルの絶対パスを設定します。各 --out は新しい出力先を使い、出力内の report.md で成立と反例を確認します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-node --disable-warning=ExperimentalWarning "$PSTACK_PLUGIN_DIR/skills/statechart/scripts/statechart.ts" formal/DeliveryRetry.tla --config formal/DeliveryRetry.cfg --out verified-DeliveryRetry
-node --test retry-release/step-retry.test.mjs
-node retry-release/compare-model.mjs verified-DeliveryRetry/chart.mmd
+```text
+{"states":13,"unlabelledNonSelfTransitions":16,"sameReachabilityGraph":true}
 ```
 
-初版の `before/Delivery.tla` は再試行なし。更新版は `retrying`、`fail` と `retry`、上限2回を追加し、`DeliveredOnlyFromDispatching` を検査します。同期IDと実行入口は `records/verification-sync.md`。掲載の到達グラフ比較は遷移の始点と終点を照合します。イベント名の対応と自己遷移はTLA+の `Step` と実装の分岐を読み合わせます。
+**再試行中に配達できるように変えた版のNode.jsログ（抜粋）**
 
-```bash
-node --disable-warning=ExperimentalWarning "$PSTACK_PLUGIN_DIR/skills/statechart/scripts/statechart.ts" formal/DeliveryRetryBroken.tla --config formal/DeliveryRetryBroken.cfg --out broken-retry
-cat broken-retry/report.md
-cp retry-release/step-retry.test.mjs broken/
-node --test --test-name-pattern 'complete while retrying' broken/step-retry.test.mjs
+```text
+mutated code exit=1
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
 ```
 
-どちらの変種でも `dispatch → fail → complete` に相当する流れで再試行中から配達済みに進めてしまいます。モデルでは `DeliveredOnlyFromDispatching` が破れ、選択したNodeテストは失敗します。statechartとNodeの負例は終了コード1です。
+## 補足
 
-改稿時に章から教材を取り出して再実行した結果、TLCは `DeliveredOnlyFromDispatching` の違反を報告し、選択したNodeのテストは1件失敗しました。
-
-## 判断の要点
-
-Javaなしの調査セッションではTLCは保留。レポートの成立は著者の後続実行で確認した。
-
-## 教材ファイル
+旧モデルには再試行がない。現行の教材は再試行状態と失敗・再試行イベントを含む。
 
 :::details broken/step-retry.mjs
 
@@ -421,5 +444,3 @@ console.log(JSON.stringify({states:actualStates.size,unlabelledNonSelfTransition
 ```
 
 :::
-
-[機能スキル「/maintain-formal-verification-skill」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/maintain-formal-verification-skill/SKILL.md)

@@ -2,45 +2,69 @@
 title: "原則 15 migrate-callers-then-delete-legacy-apis ── 呼び出し元を移して旧APIを消す"
 ---
 
-利用者を列挙して新APIに移し、旧APIや参照が残っていないことを調べる。
+## 概要
 
-## 使うとき
-
-既に外部公開された契約には影響と移行方法を別途検討する。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 15 migrate-callers-then-delete-legacy-apis |
+| 何ができるか | 利用者を列挙して新APIに移し、旧APIや参照が残っていないことを調べる。 |
+| 使うとき | 外部の利用者が依存せず、すべての呼び出し元を一緒に移せる内部APIを置き換えるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Caller は「呼び出し元」、legacy API は「旧来の呼び出し口」。移行を先に、削除を後にする順序を表します。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) |
 
 ## 実演
 
-この実演では、配送の旧APIを消す順番を、呼び出し元の移行から決める場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　配送APIの呼び出し元を移してから旧APIを削除する。
 
-1. 旧名の参照をCLI、テスト、入力処理で列挙する。
-2. 利用箇所を新しいAPIへすべて移行する。
-3. 旧名を削除した後、基準のCLIと同じ出力になるか確認する。
+**実行する理由**　先に旧APIを消すと、移行していない呼び出し元を壊すためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 配送の内部APIを新しい入口に移したいです。
+>
+> すべての呼び出し元を移したことを検索とテストで確認してから、旧APIを削除してください。
+>
+> 公開インターフェイスの結果は今までと同じにしてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 配送の内部移行の続きです。refactoring と migrate-callers-then-delete-legacy-apis の実ファイルを確認し、現在の作業ファイルを点検して、移行前の呼び出しと同じ結果かをテストしてください。実装済み・未実装と、型の検査を実際にできたかを証拠で分けて報告してください。仕様変更はしない。
+
+:::
+
+### コマンド実行後の流れ
+
+![呼び出し元の移行を確かめて旧APIを消す。呼び出し元を移す。新しい配送APIを参照。旧参照を調べる。古い入口への残存を検索。外から実行。旧・新でcancelled、9件合格。](/images/pstack-blueprint/illustrations/topic-80-migrate-callers-then-delete-legacy-apis.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　移行後のAPIを使う入口を確認"] --> S2["2　旧APIの残存を検索"]
+    S2 --> S3["3　公開CLIに同じ入力を渡す"]
+```
+
+1. **移行後のAPIを使う入口を確認。** 移行後の状態で点検を依頼する。この時点で `run.mjs` は新しい状態遷移APIを使っている。
+2. **旧APIの残存を検索。** 旧APIへの参照を検索し、リポジトリ内の実行コードには残らず、残った説明用の参照を区別する。
+3. **公開CLIに同じ入力を渡す。** 旧・新CLIに同じ入力を渡し、移行用テストを実行する。
 
 ### 実行結果
 
-旧・新版とも cancel complete に対して cancelled。移行用テスト9件が合格した。
+移行後の確認では、旧・新CLIとも `cancel complete` に `cancelled` を返し、移行用テスト9件が通った。型検査はこのセッションで実行できなかった。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node .baseline-check/run.mjs cancel complete
-node run.mjs cancel complete
-node --test test/characterization.test.mjs test/step.test.mjs
+```text
+cancelled
+ℹ pass 9
 ```
 
-教材の `.baseline-check/` は移行前のバックアップです。`rg -n 'oldStep' .baseline-check` を実行すると、`job.mjs` の定義、`run.mjs` のimportと `reduce` が見つかります。当初の記録でも、旧APIの直接利用はこのCLIだけで、テストはまだありませんでした。追加した特性化テストはCLIの契約を守るためのもので、旧APIの直接利用者とは別に追います。`rg -n 'oldStep' step.mjs run.mjs test` は製品の入口とテストを検索します。製品の呼び出しは移行済みで、残る検索結果があれば、比較専用の旧版参照と実行時の参照に分けます。`node .baseline-check/run.mjs cancel complete` と `node run.mjs cancel complete` はどちらも `cancelled` です。
+## 補足
 
-## 判断の要点
-
-互換層を残すかの判断は、残っている呼び出し元とその移行を確認してから行う。
-
-## 教材ファイル
+`oldStep` は移行前の状態遷移関数。新しい入口へ呼び出し元を移した後に削除する。
 
 :::details step.mjs
 
@@ -250,5 +274,3 @@ test("unknown input is dropped at the boundary, never reaching step", () => {
 ```
 
 :::
-
-[原則「migrate-callers-then-delete-legacy-apis」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md)

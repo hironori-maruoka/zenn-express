@@ -2,72 +2,81 @@
 title: "スキル 02 /setup-pstack ── 役割のモデル設定"
 ---
 
-利用できる選択肢と推論予算を確認し、役割表を承認後に設定へ保存する。
+## 概要
 
-## 使うとき
-
-設定ファイルの作成と、後続セッションで実際に使ったモデルは別々に検証する。
-
-Claude Codeの入口名は `/pstack:setup-pstack` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 02 `/setup-pstack` |
+| 何ができるか | 利用できる選択肢と推論予算を確認し、役割表を承認後に設定へ保存する。 |
+| 使うとき | 初回の導入時や、役割ごとのモデル・推論予算を見直すとき。 |
+| 呼び出し方 | `/pstack:setup-pstack` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Setup は「設定すること」。pstack の役割別モデルと推論予算を設定する名前です。pstack 自体の命名の由来は公式資料で確認できません。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/setup-pstack/SKILL.md) |
 
 ## 実演
 
-この実演では、予算と役割別モデル設定を隔離環境で作り、別セッションで確かめる場面を扱います。
+### 実行環境
 
-### 操作
+通常の設定と分離した作業環境で、承認後にだけ役割設定を書いた。
 
-1. 対話モードの /pstack:setup-pstack でmediumと役割表を確認する。
-2. 承認後、隔離した $HOME/.claude/rules/pstack-models.md に書き込む。
-3. 新しいプロジェクトで予算、親の継承、Arenaの席数を答えさせる。
+### コマンドの概要と意図
+
+**コマンド概要**　Claude Codeのユーザー共通のpstackモデル設定を準備する。
+
+**実行する理由**　役割ごとの候補と、今後のClaude Codeセッションにも適用される設定を、書き込む前に確認するためです。
+
+**実務での入力例**
+
+> `/pstack:setup-pstack` Claude Codeのユーザー共通設定を作りたいです。
+>
+> 予算は medium — high reasoning を選びます。役割別に設定案を見せてください。
+>
+> ~/.claude/rules/pstack-models.md への書き込みは承認まで待ってください。
+
+:::details 実演で使った入力（当時の記録）
+
+**入力 1**
+
+> /pstack:setup-pstack この教材のpstack設定を初めて作りたい。推論予算はユーザーの選択として medium — high reasoning を選びます。Claude Codeで確認できるモデルと労力を反映した全役割の案を見せ、私が役割を承認するまで止めてください。教材の作業ファイルの変更、PR、追加スキルの作成は今は不要です。
+
+**入力 2**
+
+> 教材の操作役として、予算 medium を維持し、表示された役割の構成を承認します。ただし、実起動を確認していない opus と fable は使わず、各ロールの各席を inherit-parent にしてください。別ベンダーの審査を満たせない点も確認しました。この選択を教材の隔離済みルールファイルに続けて書いてください。追加の検証スキルと形式検証スキルは作らなくて結構です。
+
+:::
+
+### コマンド実行後の流れ
+
+![役割のモデル設定が別プロジェクトにも届く。役割を指定。medium、親を継承する役割など。設定ファイル。pstack-models.mdへ保存。別セッション。設定とArenaの3席を確認。](/images/pstack-blueprint/illustrations/topic-32-setup-pstack.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　役割ごとのモデル設定案を返す"] --> S2["2　隔離環境で対象ファイルだけ保存"]
+    S2 --> S3["3　別プロジェクトで設定の反映を確認"]
+```
+
+1. **役割ごとのモデル設定案を返す。** `/pstack:setup-pstack` で役割案を出し、別ターンで承認した内容を渡す。
+2. **隔離環境で対象ファイルだけ保存。** 初回の書き込みは保護対象だったため止まる。隔離した実行環境の対話では、当該ファイルへの書き込みだけを個別に承認し、保存する。
+3. **別プロジェクトで設定の反映を確認。** 別の検証用プロジェクトを起動して、予算・役割・Arenaの席数が読み込まれたことを確認する。
 
 ### 実行結果
 
 設定は13行。別セッションはmedium、親を継承する役割、Arenaの3席を回答した。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-WSLで試す場合は教材フォルダーを作り、通常設定を変更しないよう、認証用設定と教材用のルールの置き場所を分けます。次の子プロセスだけで教材用ルールを使います。
+```text
+File created successfully at: ~/.claude/rules/pstack-models.md (file state is current in your context — no need to Read it back)
 
-```bash
-git clone https://github.com/cursor/plugins.git cursor-plugins
-git -C cursor-plugins checkout --detach 4d5593ed7f5d978ab643800443aad3d8c131d289
-export PSTACK_PLUGIN_DIR="$PWD/cursor-plugins/harness/pstack/claude-code"
-test -f "$PSTACK_PLUGIN_DIR/docs/harness/claude-code.md"
+起動時に渡されている pstack model rule（`.claude/rules/pstack-models.md`）の記載は次のとおりです。
 
-test -n "${CLAUDE_CONFIG_DIR:-}" && test -d "$CLAUDE_CONFIG_DIR" && test -d "$HOME/.claude" || exit 1
-config_path=$(realpath "$CLAUDE_CONFIG_DIR")
-regular_path=$(realpath "$HOME/.claude")
-case "$config_path/" in "$regular_path/"*) echo "認証は ~/.claude の外に置いてください"; exit 1;; esac
-mkdir -p "$PWD/.pstack-setup-lab/rules"
-unshare -Ur -m bash -c '
-  set -e
-  mount --bind "$1" "$HOME/.claude"
-  claude --model claude-sonnet-5-5 --plugin-dir "$2" --add-dir "$2" \
-    --setting-sources project --strict-mcp-config --mcp-config '\''{"mcpServers":{}}'\'' \
-    --tools Read,Glob,Write,Edit,Agent --permission-mode default
-' _ "$PWD/.pstack-setup-lab" "$PSTACK_PLUGIN_DIR"
+- **budget 行**: `# budget: medium (high)`
+- **feature, refactoring の値**: `inherit-parent`
+- **arena runners の席数**: 3 席（`inherit-parent, inherit-parent, inherit-parent`）
 ```
 
-起動後、`$PSTACK_PLUGIN_DIR` の実際のパスにある `docs/harness/claude-code.md` を読むよう伝えます。その後は次の二つを別のターンで送ります。
+## 補足
 
-1. `/pstack:setup-pstack` に「教材用に推論予算を `medium` にします。役割案を見せ、承認まで止めてください」と入力します。
-2. 表を確認し、「全役割の全席を `inherit-parent` にして承認します。隔離したルールファイルにだけ書いてください」と入力します。書き込み許可は提示されたファイル1件に限ります。
-
-終了後、`.pstack-setup-lab/rules/pstack-models.md` に `# budget: medium (high)` と `feature, refactoring: inherit-parent` があることを確認します。実演の設定は4行のコメントと9行の役割で、全席が `inherit-parent` でした。
-
-終了した作業フォルダーで `mkdir -p ../rules-probe/.claude/rules`、`cp .pstack-setup-lab/rules/pstack-models.md ../rules-probe/.claude/rules/`、`cd ../rules-probe` の順で操作します。
-
-作成と読み込みを分けて確かめる場合は、作ったファイルを別の検証用プロジェクトの `.claude/rules/pstack-models.md` にコピーし、そのプロジェクトから次のように新規セッションを起動します。この実演では `medium (high)`、`inherit-parent`、3席が返りました。
-
-```bash
-claude -p --setting-sources project --tools "" -- \
-  '起動時に既に渡されたルールにある予算行、featureとrefactoringの値、arena runnersの席数だけを答えてください。値は推測しないでください。'
-```
-
-固定コミットのGitツリーには `harness/pstack/claude-code/docs/harness/claude-code.md` が実ファイルとして収録されています。`git -C cursor-plugins ls-tree HEAD harness/pstack/claude-code/docs/harness/claude-code.md` で参照先も照合できます。
-
-## 判断の要点
-
-設定を読めることと、別モデルを実際に起動することは別の確認項目になる。
-
-[機能スキル「/setup-pstack」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/setup-pstack/SKILL.md)
+`pstack-models.md` は役割ごとのモデルと推論予算を設定するファイル。

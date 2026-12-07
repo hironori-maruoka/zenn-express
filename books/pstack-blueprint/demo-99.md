@@ -10,6 +10,10 @@ title: "99. 依存する変更を下から検証し、PRの引き渡しに備え
 | 機能スキル | [/reflect](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-62-reflect)、[/show-me-your-work](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-65-show-me-your-work)（第97章の記録形式を応用） |
 | 原則 | [sequence-verifiable-units](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-84-sequence-verifiable-units)、[prove-it-works](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-82-prove-it-works) |
 
+![下段を統合してから、依存する上段を統合する。両方がOPENのうちに引き渡し条件を照合。上段のreport.mjsは下段のunit.mjsを使う。各段の独立判定と同じheadのCIを照合。承認後、下段を先に統合。JPYを定義する変更を入れる。上段の取り込み先を付け替える。差分は報告ファイルとテストだけ。上段でCIを再実行。付け替え後、現行headでCI合格。上段を統合し、上下ともMERGED。](/images/pstack-blueprint/illustrations/demo-99.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 積む理由と各段の検証をそろえる
 
 Autopilot-stack を参照し、上の `report.mjs` が下の `unit.mjs` を読み込む依存をGitの親子関係に写しました。

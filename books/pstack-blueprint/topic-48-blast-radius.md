@@ -2,49 +2,71 @@
 title: "スキル 18 /blast-radius ── 変更の影響範囲を読む"
 ---
 
-呼び出し元や共有状態をたどり、影響しないとする判断を具体的な証拠で支える。
+## 概要
 
-## 使うとき
-
-実装を仕上げる作業や修正そのものとは別の確認。
-
-Claude Codeの入口名は `/pstack:blast-radius` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 18 `/blast-radius` |
+| 何ができるか | 呼び出し元や共有状態をたどり、影響しないとする判断を具体的な証拠で支える。 |
+| 使うとき | APIの削除や変更前に、壊れうる呼び出し元や契約を調べるとき。 |
+| 呼び出し方 | `/pstack:blast-radius` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Blast radius はもともと「爆発の影響範囲」。変更で壊れうる範囲を指す比喩です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/blast-radius/SKILL.md) |
 
 ## 実演
 
-この実演では、配送ジョブの旧APIを消す前に、影響を受ける場所を洗い出す場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　配送の旧APIを消すと影響する箇所を洗い出す。
 
-1. /pstack:blast-radius で旧関数の定義と全呼び出し元を検索する。
-2. CLI、境界の入力処理、テスト、外から見える取消後の結果に分類する。
-3. 置換後に旧名が残らないこととCLI出力を確かめる。
+**実行する理由**　呼び出し元やテストを見落として、旧APIの削除で利用経路を壊すのを防ぐためです。
+
+**実務での入力例**
+
+> `/pstack:blast-radius` 配送ジョブの旧APIを廃止予定です。
+>
+> 呼び出し元、テスト、境界の入力への影響を調べ、移行で確認すべきことを列挙してください。
+>
+> 変更を入れる前に影響範囲だけを報告してください。
+
+実演で記録された呼び出しは `/pstack:poteto-mode` です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 配送ジョブの内部API移行を段階で計画し、引き渡しで止めてください。固定版 multi-phase-plan プレイブックと blast-radius スキルを参照し、現行呼出し元、独立の範囲、取消後の配達不可、互換性、型の条件、合格条件を挙げてください。実装はまだ不要です。
+
+:::
+
+### コマンド実行後の流れ
+
+![内部APIを変えると、どの入口に影響するか。変更箇所。配送の内部API。影響先。呼び出し元から公開CLIまで。実行して確認。旧・新でcancelled、9件合格。](/images/pstack-blueprint/illustrations/topic-48-blast-radius.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　配送API変更の調査範囲を広げる"] --> S2["2　呼び出し元とCLIの影響を記録"]
+    S2 --> S3["3　取消後の出力が旧・新で同じか確認"]
+```
+
+1. **配送API変更の調査範囲を広げる。** `/pstack:poteto-mode` で移行計画を依頼し、Claude Codeが `blast-radius` の定義を参照する。
+2. **呼び出し元とCLIの影響を記録。** 旧APIの呼び出し元と、移行で影響するCLIの契約を計画に残す。
+3. **取消後の出力が旧・新で同じか確認。** 後続の教材検査で、新旧のCLIに同じイベント列を渡し、取消後の出力が一致するか確かめる。
 
 ### 実行結果
 
 旧・新とも同じイベント列で cancelled。移行用テスト9件が合格した。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node .baseline-check/run.mjs cancel complete
-node run.mjs cancel complete
-node --test test/characterization.test.mjs test/step.test.mjs
+```text
+cancelled
+ℹ pass 9
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:blast-radius を使ってください。目的は「配送ジョブの旧APIを消す前に、影響を受ける場所を洗い出す」です。/pstack:blast-radius で旧関数の定義と全呼び出し元を検索する。入力、判断根拠、確認できた範囲を返してください。
-
-教材の `.baseline-check/` は移行前のバックアップです。`rg -n 'oldStep' .baseline-check` を実行すると、`job.mjs` の定義、`run.mjs` のimportと `reduce` が見つかります。当初の記録でも、旧APIの直接利用はこのCLIだけで、テストはまだありませんでした。追加した特性化テストはCLIの契約を守るためのもので、旧APIの直接利用者とは別に追います。`rg -n 'oldStep' step.mjs run.mjs test` は製品の入口とテストを検索します。製品の呼び出しは移行済みで、残る検索結果があれば、比較専用の旧版参照と実行時の参照に分けます。`node .baseline-check/run.mjs cancel complete` と `node run.mjs cancel complete` はどちらも `cancelled` です。
-
-## 判断の要点
-
-影響の範囲にはファイル一覧と、維持すべき振る舞いの一覧が要る。
-
-## 教材ファイル
+旧状態遷移APIの呼び出し元と、利用者がCLIで観測する結果を追った。
 
 :::details step.mjs
 
@@ -254,5 +276,3 @@ test("unknown input is dropped at the boundary, never reaching step", () => {
 ```
 
 :::
-
-[機能スキル「/blast-radius」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/blast-radius/SKILL.md)

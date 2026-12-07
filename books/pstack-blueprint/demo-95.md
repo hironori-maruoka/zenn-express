@@ -10,6 +10,10 @@ title: "95. 配送ジョブの内部APIを、壊せない条件を守って移�
 | 機能スキル | [/blast-radius](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-48-blast-radius)、[/create-formal-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-59-create-formal-verification-skill)、[/maintain-formal-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-60-maintain-formal-verification-skill) |
 | 原則 | [redesign-from-first-principles](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-68-redesign-from-first-principles)、[outcome-oriented-execution](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-72-outcome-oriented-execution)、[type-system-discipline](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-78-type-system-discipline)、[migrate-callers-then-delete-legacy-apis](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-80-migrate-callers-then-delete-legacy-apis) |
 
+![配送APIの移行で、取消後に配達しないことを守る。特性化テストを先に置く。現在の動作と壊せない条件を記録。内部APIを移行。旧・新CLIへ同じ入力を渡しcancelledを確認。別にTLCでモデルを検証。通常版では取消後の配達なし。条件を破るモデルでは反例を確認。](/images/pstack-blueprint/illustrations/demo-95.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 作業の順番と停止点を決める
 
 Multi-phase plan のセッションは計画を書いて停止しました。特性化テストを先に置き、その結果を受けて内部APIの移行と旧名の削除を同じ段階にします。その後は別セッションで Refactoring を実施しました。教材ローカルで計画と実装を分けて進めました。続くCodexでの引き継ぎでは非公開の教材PR #10を作り、head `8e01d6a` のCIで旧・新版のCLIの一致と移行用テスト9件を確認しました。

@@ -2,23 +2,58 @@
 title: "原則 05 subtract-before-you-add ── 足す前に消す"
 ---
 
-不要になった規則やコードを先に外し、新しい変更が担う責任を絞る。
+## 概要
 
-## 使うとき
-
-消す対象と利用者の既存の動作は確認する。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 05 subtract-before-you-add |
+| 何ができるか | 不要になった規則やコードを先に外し、新しい変更が担う責任を絞る。 |
+| 使うとき | 新しい指定や分岐を足す前に、既存の不要な指定を外せないか確かめるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Subtract before you add は「足す前に引く」。不要な設定を先に外してから新しい変更を入れる原則です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-subtract-before-you-add/SKILL.md) |
 
 ## 実演
 
-この実演では、施設一覧の見た目をそろえるとき、既存のCSSの取り除き方を先に試す場面を扱います。
+### 実行環境
 
-### 操作
+Chromeで固定寸法の描画を取得し、見本との画素差を測定。
 
-1. 見本と旧版のマークアップを比較する。
-2. 原因がCSSと分かったら、古いスタイルを外して見本の指定を入れる。
-3. 二つの幅で描画し、画素差を確かめる。
+### コマンドの概要と意図
+
+**コマンド概要**　古い施設一覧のCSSを減らしてから見本へ合わせる。
+
+**実行する理由**　既存の上書きが残ると修正の影響を追いづらいので、余計な指定を外してから差を確認するためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 施設一覧を見本に合わせたいのですが、古いCSSの上書きが重なっています。
+>
+> 不要な指定を先に特定して外し、見本と同じ画面幅で差を見てください。
+>
+> 比較用に元のファイルは残してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 公共施設一覧 old.html を reference.html の承認済み表示へ揃えてください。固定版 Visual parity、typescript-best-practices、no-comments、subtract-before-you-add、minimize-reader-load の定義を使用してください。元の2ファイルを保存し、修正版は new.html に置きます。見本は書き換えず、実ブラウザーでの厳密なピクセル比較が使えなければ外部検証待ちとしてください。facilities.ts は型を明示し、コメントは可能なら独立査読を使って必要な例外も見てください。
+
+:::
+
+### コマンド実行後の流れ
+
+![競合するCSSを取り除いて見本に揃える。旧版 360×660。見本と188,867画素が相違。変更。余分な上書き規則を整理。修正版。360×660と780×440で相違0。](/images/pstack-blueprint/illustrations/topic-70-subtract-before-you-add.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　Claude Codeが見本と旧CSSを照合"] --> S2["2　著者が旧版と修正版を同寸法で撮影"]
+    S2 --> S3["3　見本との差が消えたか画素比較"]
+```
+
+1. **Claude Codeが見本と旧CSSを照合。** Claude Codeが見本と旧版を照合し、表示を合わせる変更を作る。対話環境ではChromeを実行できなかった。
+2. **著者が旧版と修正版を同寸法で撮影。** 著者が同じChromeで見本・旧版・修正版を780×440と360×660で撮影する。
+3. **見本との差が消えたか画素比較。** 同じ寸法の画像で画素差を数え、修正版が両方で0になることを確認する。
 
 ### 実行結果
 
@@ -26,25 +61,18 @@ title: "原則 05 subtract-before-you-add ── 足す前に消す"
 
 ![旧CSSで描画した360×660の比較元](/images/pstack-blueprint/ch92/old-360.png)
 
-## この章で追試する
+**既存の実行ログ（抜粋）**
 
-画像比較には Python と Pillow を使います。Chromeで同じ倍率の画面を固定し、見本 reference.html と修正版 new.html を360×660で撮影して、同じ場所に reference-360.png と new-360.png を保存します。780×440でもファイル名を変えて同様に比較します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python pixel-diff.py reference-360.png new-360.png
+```text
+old-780 246607
+new-780 0
+old-360 188867
+new-360 0
 ```
 
-画像を撮る前に `python -m pip install Pillow` で比較ツールの依存を入れます。ChromeでHTMLを開き、DevToolsのデバイスツールバーを有効にします。`Responsive` を選び、幅と高さを `360×660` にします。デバイスツールバーのメニューでDPRの設定を表示し、`1` にします。ページのズームは100%に戻し、すべて同じChrome・OS・フォントで撮ります。DevToolsのコマンドメニュー（Windowsでは `Ctrl+Shift+P`）から `Capture screenshot` を選び、表示領域だけをPNGとして保存します。`780×440` に設定し直し、同じ手順を繰り返します。
+## 補足
 
-比較は `python pixel-diff.py reference-360.png old-360.png` と `python pixel-diff.py reference-360.png new-360.png`。780の2組も同様です。旧版は差が出ることを確認するための入力、修正版は差が0になるかを調べる入力です。
-
-## 判断の要点
-
-何を外しても必要な振る舞いが残るか、検査を使って一つずつ判断する。
-
-## 教材ファイル
+修正前のCSSの不要な指定を外してから、見本の描画と比較した。
 
 :::details reference.html
 
@@ -84,5 +112,3 @@ print(sum(a != b for a, b in zip(left.getdata(), right.getdata())))
 ```
 
 :::
-
-[原則「subtract-before-you-add」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-subtract-before-you-add/SKILL.md)

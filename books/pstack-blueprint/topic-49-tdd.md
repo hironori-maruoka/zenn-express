@@ -2,141 +2,81 @@
 title: "スキル 19 /tdd ── 失敗する検査から直す"
 ---
 
-目的の理由で落ちるテストを先に作り、最小の変更を入れ、同じテストが通ることを確かめる。
+## 概要
 
-## 使うとき
-
-不具合修正全体の分担と再現は Bug fix で扱う。
-
-Claude Codeの入口名は `/pstack:tdd` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 19 `/tdd`（TDD Bug Fix） |
+| 何ができるか | 不具合を再現する回帰テストを先に追加し、意図した理由で失敗することを確かめてから修正する。同じテストを再実行して修正を確かめる。 |
+| 使うとき | TDD、修正前に失敗するテスト、回帰テストを明示的に求められたとき、または不具合を手軽に再現できるローカルテストがあるとき。テストの追加が難しい場合は、再現スクリプトや手動操作など、実行できる方法で確かめる。原因調査から修正全体を組み立てる場合は [Bug fix](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-13-bug-fix) を使う。 |
+| 呼び出し方 | Claude Codeの入力欄で `/pstack:tdd` に続けて、不具合と期待する振る舞いを伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | TDD は Test-Driven Development（テスト駆動開発）の略。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [pstack v0.15.49 の `/tdd` 定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/tdd/SKILL.md) |
 
 ## 実演
 
-この実演では、同じIDの再送で通知が二重になる処理を、失敗するテストから直す場面を扱います。
+### 実行環境
 
-### 操作
+修正前の通知処理と、異なるIDの通知が両方残ることを確かめる既存テスト1件を使用。Node.js標準のテストランナーで実行。
 
-1. 保存直後の応答失敗と同じIDの再送を、ひとつのテストにする。
-2. 修正前にアサーションが「2件、期待は1件」で落ちることを見る。
-3. 最小修正を入れ、同じテストと残りのテストを実行する。
+### コマンドの概要と意図
+
+**コマンド概要**　同じIDの再送で二重通知になる回帰テストを先に書く。
+
+**実行する理由**　修正前に重複で失敗することを見ておくと、修正後の合格が不具合を捉えた証拠になるためです。
+
+**実務での入力例**
+
+> `/pstack:tdd` 保存直後に応答が途切れ、再送で同じ通知が二重に届きます。
+>
+> 回帰テストを追加し、受信箱に同じIDが2件入って失敗することを確認してください。
+>
+> 1件だけ残るように直し、同じ回帰テストと既存テストを再実行してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:tdd 通知を保存した直後に応答が失敗すると、同じIDの再送で通知が二重に届きます。受信箱には1件だけ残るべきです。notify.test.mjs に回帰テストを1件追加し、修正前に重複を理由に失敗することを確認してください。notify.mjs を最小限だけ直し、同じ回帰テストと既存テストを実行してください。
+
+:::
+
+### コマンド実行後の流れ
+
+![同じ通知テストが、失敗から合格に変わる。RED。同じIDの再送で受信箱2件。修正。同じIDを重複して保存しない。GREEN。受信箱1件、既存のテストも合格。](/images/pstack-blueprint/illustrations/topic-49-tdd.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　回帰テストで同じIDを再送"] --> S2["2　修正前は受信箱2件で失敗"]
+    S2 --> S3["3　同じIDを二重追加しないよう修正"]
+    S3 --> S4["4　再実行で回帰テストと既存テスト合格"]
+```
+
+1. **回帰テストで同じIDを再送。** Claude Codeが、保存された直後に応答を失い、同じIDで再送する回帰テストを追加します。受信箱の期待値は1件です。
+2. **修正前は受信箱2件で失敗。** 修正前は同じIDが2件入るため、追加したテストが失敗します。別IDが両方残る既存テストは合格します。
+3. **同じIDを二重追加しないよう修正。** 通知を保存する処理で、すでに受信箱にあるIDをもう一度追加しないようにします。
+4. **再実行で回帰テストと既存テスト合格。** 同じ回帰テストと既存テストを再実行します。受信箱のIDが1件になり、2件のテストが合格します。
 
 ### 実行結果
 
-同じテストが失敗から成功に変わり、変更後の通知テスト4件が合格した。
+| 実行時点 | 回帰テストで観測した結果 | 全テスト |
+| --- | --- | --- |
+| 修正前 | 同じID `a` を再送すると、受信箱のIDは `['a', 'a']`。期待値 `['a']` と一致せず失敗。 | 1件合格・1件失敗 |
+| 修正後 | 同じ回帰テストで、受信箱のIDが `['a']` になり合格。異なるIDの通知が両方残る既存テストも合格。 | 2件合格・0件失敗 |
 
-## この章で追試する
+**Claude Codeの実行ログ（抜粋）**
 
-使い捨ての新しい作業場所にファイルを保存します。最初の Node 実行では旧版のコピーに回帰テストを当てます。失敗を観察した後、次の Node 実行では修正版に同じテストを当てます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-mkdir before-run
-cp before/notify.mjs before-run/notify.mjs
-cp notify.test.mjs before-run/notify.test.mjs
-node --test --test-name-pattern='same-id retry after a failure' before-run/notify.test.mjs
-node --test notify.test.mjs
+```text
+Edit notify.test.mjs
+✖ retry with same id after failed response keeps one message (1.918161ms)
+ℹ pass 1
+ℹ fail 1
+Edit notify.mjs
+✔ retry with same id after failed response keeps one message (1.245522ms)
+ℹ pass 2
+ℹ fail 0
 ```
 
-## 判断の要点
+## 補足
 
-最初から緑のテストや、構文エラーだけで赤になったテストは、対象の不具合を捕まえた証拠にならない。
-
-## 教材ファイル
-
-:::details notify.mjs
-
-```js:notify.mjs
-export function createInbox() {
-  const received = [];
-  const accepts = [];
-  const sameRecipient = (entry, recipient) => recipient === undefined || entry.recipient === recipient;
-  return {
-    post(event, { failAfterWrite = false } = {}) {
-      const { recipient } = event;
-      if (recipient !== undefined && (typeof recipient !== "string" || recipient.trim() === "")) {
-        throw new TypeError("recipient must be a non-empty string");
-      }
-      if (!accepts.some((a) => a.id === event.id && a.recipient === recipient)) {
-        accepts.push({ id: event.id, recipient });
-        received.push({ ...event });
-      }
-      if (failAfterWrite) throw new Error("response unavailable");
-      return { accepted: true };
-    },
-    messages: ({ recipient } = {}) => received.filter((m) => sameRecipient(m, recipient)).map((m) => ({ ...m })),
-    accepts: ({ recipient } = {}) => accepts.filter((a) => sameRecipient(a, recipient)).map((a) => a.id),
-  };
-}
-```
-
-:::
-
-:::details notify.test.mjs
-
-```js:notify.test.mjs
-import test from "node:test";
-import assert from "node:assert/strict";
-import { createInbox } from "./notify.mjs";
-
-test("same-id retry after a failure before the response yields one message", () => {
-  const inbox = createInbox();
-  const event = { id: "evt-1", body: "hello" };
-  assert.throws(() => inbox.post(event, { failAfterWrite: true }));
-  assert.deepEqual(inbox.post(event), { accepted: true });
-  assert.deepEqual(inbox.messages(), [{ id: "evt-1", body: "hello" }]);
-  assert.deepEqual(inbox.accepts(), ["evt-1"]);
-});
-
-test("same id to different recipients is kept per recipient; retry per recipient dedupes", () => {
-  const inbox = createInbox();
-  const a = { id: "e", recipient: "alice" };
-  assert.throws(() => inbox.post(a, { failAfterWrite: true }));
-  inbox.post(a);
-  inbox.post({ id: "e", recipient: "bob" });
-  assert.equal(inbox.messages().length, 2);
-  assert.deepEqual(inbox.messages({ recipient: "alice" }), [a]);
-  assert.deepEqual(inbox.accepts({ recipient: "bob" }), ["e"]);
-});
-
-test("invalid recipient is rejected and nothing is stored", () => {
-  const inbox = createInbox();
-  for (const bad of ["", "  ", 1, null]) {
-    assert.throws(() => inbox.post({ id: "x", recipient: bad }), TypeError);
-  }
-  assert.deepEqual(inbox.messages(), []);
-  assert.deepEqual(inbox.accepts(), []);
-});
-
-test("different ids are both kept", () => {
-  const inbox = createInbox();
-  inbox.post({ id: "a" });
-  inbox.post({ id: "b" });
-  assert.deepEqual(inbox.messages().map((m) => m.id), ["a", "b"]);
-});
-```
-
-:::
-
-:::details before/notify.mjs
-
-```js:before/notify.mjs
-export function createInbox() {
-  const received = [];
-  const accepts = [];
-  return {
-    post(event, { failAfterWrite = false } = {}) {
-      accepts.push(event.id);
-      received.push({ ...event });
-      if (failAfterWrite) throw new Error("response unavailable");
-      return { accepted: true };
-    },
-    messages: () => [...received],
-    accepts: () => [...accepts],
-  };
-}
-```
-
-:::
-
-[機能スキル「/tdd」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/tdd/SKILL.md)
+`notify.mjs` は教材の通知処理で、通知を受信箱に保存する。`notify.test.mjs` はNode.js標準テストランナーで動くそのテスト。最初の送信は保存直後に応答だけが失敗し、送信側は同じID `a` を再送する。

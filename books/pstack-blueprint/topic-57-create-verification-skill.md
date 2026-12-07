@@ -2,42 +2,69 @@
 title: "スキル 27 /create-verification-skill ── 実動作の検証手順を作る"
 ---
 
-利用者が使う入口、期待結果、実行に必要な工具をスキルにまとめ、実際に通す。
+## 概要
 
-## 使うとき
-
-既存手順を新しい仕様に追従させるときは /maintain-verification-skill。
-
-Claude Codeの入口名は `/pstack:create-verification-skill` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 27 `/create-verification-skill` |
+| 何ができるか | 利用者が使う入口、期待結果、実行に必要な工具をスキルにまとめ、実際に通す。 |
+| 使うとき | 製品を外から操作できる再利用可能な動作検査を作るとき。 |
+| 呼び出し方 | `/pstack:create-verification-skill` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Verification skill は再実行できる「検証スキル」。Create は新しく作る操作です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/create-verification-skill/SKILL.md) |
 
 ## 実演
 
-この実演では、通知の実動作を、次の保守担当も確認できる検査スキルにする場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　通知の障害と再送を検査するスキルを残す。
 
-1. 対象を公開APIの受信箱に限定して SKILL.md に起動・doctor・driveを書く。
-2. 失敗した送信の再送をdriveで起こす。
-3. 受信箱と受理件数を1件と照合し、JSONの証拠を保存する。
+**実行する理由**　一度の修正確認を、次の保守担当が公開インターフェイスで繰り返せるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:create-verification-skill` 再送で通知が増えないかを、次回の変更後にも確認したいです。
+>
+> 保存後に応答を失う状況を再現し、再送後の受理件数と受信件数を確かめる検査を作ってください。
+
+実演で記録された呼び出しは `/pstack:poteto-mode` です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 修正済みの通知教材を対象に create-verification-skill と maintain-verification-skill の固定版を参照してください。プロジェクトの検証スキルを教材内 verify-skill/ に作り、公開インターフェイスを実行して障害→再送の受理と受信件数を確認してください。その後、宛先の指定を含む検証インターフェイスが変わる場合の更新と再確認を別工程に記録してください。同じファイルに未実施を成功と書かないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![通知の公開操作を、繰り返せる検査にする。doctor。起動できるか先に確認。同じIDを再送。受信箱1件。異なるIDを送信。受信箱は合計2件。](/images/pstack-blueprint/illustrations/topic-57-create-verification-skill.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　通知の公開操作を検証スキルにする"] --> S2["2　障害を起こし同じIDを再送"]
+    S2 --> S3["3　受理件数と受信箱を記録"]
+```
+
+1. **通知の公開操作を検証スキルにする。** 対象を公開APIの受信箱に限定して SKILL.md に起動・doctor・driveを書く。
+2. **障害を起こし同じIDを再送。** 失敗した送信の再送をdriveで起こす。
+3. **受理件数と受信箱を記録。** 受信箱と受理件数を1件と照合し、JSONの証拠を保存する。
 
 ### 実行結果
 
 doctorで起動条件を確認し、driveでは同じIDの後に1件、異なるIDを送ると2件を確認できた。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node verify-skill/doctor.mjs
-node verify-skill/drive.mjs
+```text
+doctor ok node=v24.11.0
+"ok": true,
 ```
 
-## 判断の要点
+## 補足
 
-プロセス起動できたという判定だけでは、利用者の操作まで通ったことにはならない。
-
-## 教材ファイル
+`doctor` は実行前提を、`drive` は公開APIを操作した結果を確かめる。
 
 :::details verify-skill/MAINTENANCE.md
 
@@ -277,5 +304,3 @@ Part B (recipient): the stored notification for alice equals the posted event in
 ```
 
 :::
-
-[機能スキル「/create-verification-skill」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/create-verification-skill/SKILL.md)

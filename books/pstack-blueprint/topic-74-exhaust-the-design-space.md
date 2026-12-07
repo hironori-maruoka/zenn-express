@@ -2,23 +2,64 @@
 title: "原則 09 exhaust-the-design-space ── 別の設計も実際に試す"
 ---
 
-重要な判断に複数の構造を用意し、同一課題で観察してから採用する。
+## 概要
 
-## 使うとき
-
-見た目だけ違う類似案に収束したら、選び方の異なる案を追加できる。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 09 exhaust-the-design-space |
+| 何ができるか | 重要な判断に複数の構造を用意し、同一課題で観察してから採用する。 |
+| 使うとき | 最初に出た案が似ており、違う構造の候補も試してから採用したいとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Design space は「取りうる設計の範囲」。Exhaust はここでは選択肢を広く探索する意味です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-exhaust-the-design-space/SKILL.md) |
 
 ## 実演
 
-この実演では、予約画面で最初の格子案の周囲だけを探さず、構造の候補を広げる場面を扱います。
+### 実行環境
 
-### 操作
+Chromeを使って同じ予約枠を3案で確認。
 
-1. 部屋×時刻、時刻×部屋、時刻で絞る案を作る。
-2. 同じ枠を選んで確定までの操作を数える。
-3. 満室の露出や言語が違う案も比較材料として扱う。
+### コマンドの概要と意図
+
+**コマンド概要**　同じ格子に寄った会議室予約の試作に、構造の違う案を加える。
+
+**実行する理由**　見た目だけの違いを比べ続けず、部屋から選ぶ案と時刻から探す案の使い方を比べるためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 予約画面の最初の2案が、どちらも似た表になりました。
+>
+> 時刻を選んで空室を絞るリスト案を別に作ってください。
+>
+> 既存の案を残し、同じ予約条件で操作を比べられるようにしてください。
+
+:::details 実演で使った入力（当時の記録）
+
+**入力 1**
+
+> /pstack:arena 初めて使う人が会議室の空き枠を見つけて09:30のCedarを予約できる操作を比較してください。README.mdとslots.jsonを共通入力にします。固定版 Prototype、arena、experience-first、exhaust-the-design-space の定義を実際に読んで使ってください。二つのAgentに同じ依頼で独立した操作可能HTMLを作らせ、scratch/A と scratch/B に分け、各index.htmlを確認してください。候補に他案と採点結果は渡さないでください。採点は後で別プロセスで実ブラウザーを操作して行うので、採用と本実装はここで止めてください。
+
+**入力 2**
+
+> /pstack:poteto-mode 初回に二人の候補が同じ表形式へ収束しました。固定版 Prototype と exhaust-the-design-space と experience-first の定義を読み直し、同じREADMEとslots.jsonの目的を保って、利用者が時刻を先に選び空室を絞れるリスト形式の別案を scratch/C/index.html として実際に作ってください。A/Bは変更せず、二重確定できないこと等の同じ要件を満たしてください。新しい案を選んだとはまだ扱いません。
+
+:::
+
+### コマンド実行後の流れ
+
+![別の画面構造を作り、同じ予約で比べる。A 部屋と時刻の一覧。確定まで2操作。満室が見える。B 一覧と確認欄。確定まで2操作。満室が見える。C 時刻で絞る。確定まで3操作。満室は初期に隠れる。](/images/pstack-blueprint/illustrations/topic-74-exhaust-the-design-space.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　部屋別・時刻別・フィルター案を作る"] --> S2["2　同じ予約の確定までを操作"]
+    S2 --> S3["3　手順数と満室の見え方を比べる"]
+```
+
+1. **部屋別・時刻別・フィルター案を作る。** 部屋×時刻、時刻×部屋、時刻で絞る案を作る。
+2. **同じ予約の確定までを操作。** 同じ枠を選んで確定までの操作を数える。
+3. **手順数と満室の見え方を比べる。** 満室の露出や言語が違う案も比較材料として扱う。
 
 ### 実行結果
 
@@ -26,19 +67,17 @@ title: "原則 09 exhaust-the-design-space ── 別の設計も実際に試す
 
 ![タイムフィルターが探し方を変える候補C](/images/pstack-blueprint/ch91/C.png)
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-候補A・B・Cの index.html をそれぞれChromeで開きます。初期画面から確定までのクリックを数え、次に取消とフォーカスを記録します。Cでは先に09:30を選びます。
+```text
+{"variant": "A", "clicksToBook": 2, "cancelReturned": true, "alreadyReserved": true}
+{"variant": "B", "clicksToBook": 2, "cancelReturned": true, "alreadyReserved": true}
+{"variant": "C", "clicksToBook": 3, "cancelReturned": true, "alreadyReserved": true}
+```
 
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
+## 補足
 
-操作数を揃えるため、09:30のCedarを対象にします。候補Cは最初に09:00を表示します。この時間の空き枠Birchなら2操作で確定できます。満室のCedarは選べません。
-
-## 判断の要点
-
-並べる候補は色や文言だけ変えず、利用者の探し方が変わる違いも試す。
-
-## 教材ファイル
+部屋×時刻、時刻×部屋、時刻で絞り込む案を、同じ予約目的で比較した。
 
 :::details A/index.html
 
@@ -639,5 +678,3 @@ render();
 ```
 
 :::
-
-[原則「exhaust-the-design-space」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-exhaust-the-design-space/SKILL.md)

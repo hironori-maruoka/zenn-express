@@ -2,56 +2,75 @@
 title: "スキル 13 /ketchup-video ── 進捗を短い動画にする"
 ---
 
-作業の画面や差分を使い、要点を絵と字幕で示す。
+## 概要
 
-## 使うとき
-
-テキストだけで足りるものには /ketchup が軽い。
-
-Claude Codeの入口名は `/pstack:ketchup-video` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 13 `/ketchup-video` |
+| 何ができるか | 作業の画面や差分を使い、要点を絵と字幕で示す。 |
+| 使うとき | 実画面や差分の変化を、何が起きたか分かる短い動画にして伝えるとき。 |
+| 呼び出し方 | `/pstack:ketchup-video` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Ketchup に video（動画）を加えた名前です。公式定義では文章の進捗共有を短い字幕付き動画にする用途です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/ketchup-video/SKILL.md) |
 
 ## 実演
 
-この実演では、長い作業記録を19秒の字幕付き動画にする場面を扱います。
+### 実行環境
 
-### 操作
+動画の確認にはFFmpegを使用。
 
-1. /pstack:ketchup-video で停止、再開、検査完了の三場面を選ぶ。
-2. 証拠と字幕を照合してMP4を描画する。
-3. 全フレームをデコードし、時系列と再生時間を確かめる。
+### コマンドの概要と意図
+
+**コマンド概要**　CSV整理の停止と再開を短い字幕動画にする。
+
+**実行する理由**　長い作業ログを追う前に、引き継ぐ人が3件の進み方と再開点をつかめるようにするためです。
+
+当時のClaude Codeへの依頼は絵コンテまでに絞り、動画の描画は著者が後で行いました。
+
+**実務での入力例**
+
+> `/pstack:ketchup-video` CSV3件の停止と再開を、短い字幕動画で共有したいです。
+>
+> 記録を基に3場面以内の動画を作り、字幕が読める状態で再生できることを確認してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:ketchup-video 固定版 ketchup-video と ketchup を直接読んでください。教材の .planning/evidence と out/ が根拠です。3単位の実際の停止と再開を、1つの流れを3枚以内で見せるMP4字幕案にしてください。1枚ごとの具体的な座標・字幕文・最低表示秒を、素材ファイルの参照とともに catchup-storyboard.md に書いてください。描画と再生確認は著者が別プロセスで行います。確認していない工程を実行済みと書かないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![停止から再開までを、三つの場面で伝える。停止。aの検査が済んだところで止まる。再開。次のセッションが残りを読む。検査完了。bとcの検査が済む。短い動画にまとめる。Claude Codeの字幕案から著者が19秒のMP4を作成。](/images/pstack-blueprint/illustrations/topic-43-ketchup-video.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　Claude Codeが3場面の字幕案を保存"] --> S2["2　著者が字幕案からMP4を作る"]
+    S2 --> S3["3　映像の長さとフレーム数を確認"]
+```
+
+1. **Claude Codeが3場面の字幕案を保存。** Claude Codeが停止・再開・検査完了の3場面を選び、字幕案を保存する。
+2. **著者が字幕案からMP4を作る。** 著者が別に、その案からMP4を描画する。
+3. **映像の長さとフレーム数を確認。** 保存された動画の長さとフレーム数を確認する。
 
 ### 実行結果
 
-MP4を19秒・456フレームでデコードできた。掲載のアニメーションも停止から完了まで同じ順に進む。
+Claude Codeは `catchup-storyboard.md` に3場面の字幕案を保存しました。著者が別に作成したMP4は、保存後の検査で19秒・456フレームでした。掲載のアニメーションは停止から検査完了まで同じ順に進みます。
 
 ![停止、再開、検査終了の3場面](/images/pstack-blueprint/ch97/resume-animation.gif)
 
-## この章で追試する
+**既存の実行ログ（抜粋）**
 
-まず `/pstack:ketchup-video` に「aの検査完了で停止。解除後、bの count は `3,C, 4` から `3,C,4` に、cは `5,E, 6` から `5,E,6` に変わった。bとcは検査済みで未コミット。これを3場面の字幕と表示へ落としてください」と渡します。採用した流れは「aで停止 → 解除してbを検査 → cも検査。コミットは保留」です。
-
-次は字幕案を映像にして確認します。下の教材は記録された三つの場面を再構成する合成カードです。PythonとFFmpeg（`ffmpeg` と `ffprobe`）を使います。掲載のアニメーションは元の実演で描画したものです。
-
-```bash
-python3 -m pip install Pillow
-python3 make-cards.py
-ffmpeg -v error -loop 1 -framerate 24 -t 6 -i stage-1.png \
-  -loop 1 -framerate 24 -t 6 -i stage-2.png \
-  -loop 1 -framerate 24 -t 7 -i stage-3.png \
-  -filter_complex "[0:v][1:v][2:v]concat=n=3:v=1:a=0" \
-  -c:v libx264 -pix_fmt yuv420p replay.mp4
-ffmpeg -v error -i replay.mp4 -f null -
-ffprobe -v error -select_streams v:0 -count_frames \
-  -show_entries stream=duration,nb_read_frames -of default=noprint_wrappers=1 replay.mp4
+```text
+"nb_frames": "456"
+"duration": "19.000000"
 ```
 
-期待値は `duration=19.000000` と `nb_read_frames=456`。再生して6秒と12秒で場面が切り替わり、未コミットの扱いが最後に出ることを確認します。
+## 補足
 
-## 判断の要点
-
-字幕の案はセッション、描画とデコードは著者の実行結果である。
-
-## 教材ファイル
+3場面は停止、再開、検査完了。公開用のアニメーションには同じ順序を載せた。
 
 :::details make-cards.py
 
@@ -81,5 +100,3 @@ for number, (caption, detail, states) in enumerate(scenes, start=1):
 ```
 
 :::
-
-[機能スキル「/ketchup-video」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/ketchup-video/SKILL.md)

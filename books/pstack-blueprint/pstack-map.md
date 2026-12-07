@@ -6,6 +6,12 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 
 **pstackは、AIに開発を任せるときの手順・分担・確かめ方を、繰り返し使える形で備えたプラグインです。** Lauren Tan（poteto）が公開したもので、CursorとClaude Codeへの導入方法が公式に用意されています。本書は次の地図と同じ **v0.15.49** を基準にします。 [pstack公式README](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/README.md)
 
+![一通の依頼で働く三つの要素。プレイブック。仕事全体の順番を決める。スキル。各工程の進め方を定める。原則。途中の判断を支える。](/images/pstack-blueprint/illustrations/pstack-map.png)
+
+章の内容をもとにした説明図。
+
+プレイブックで仕事の順を決め、スキルで各工程を進め、原則で途中の判断をします。その進め方を繰り返し使い、成果は実行の証拠で確かめます。
+
 ## pstackの機能地図
 
 ![pstack v0.15.49の機能地図。依頼から完了までの流れ、22のプレイブック、35の機能スキル、24の原則、導入・運用・拡張を示す図](/images/pstack-blueprint/feature-map.png)

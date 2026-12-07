@@ -8,6 +8,10 @@ title: "検証 ── テスト・実操作・計測・形式検証"
 
 この章のコマンドはCursorの表記で示します。Claude Codeでpstack同梱のスキルを直接呼ぶときは `/pstack:benchmark-checklist` のように名前空間を付けます。 [Claude Codeアダプター][claude]
 
+![確かめたい性質ごとに証拠を変える。使えるか。実際の画面操作。速くなったか。同じ入力で前後を測る。禁止状態に行けるか。モデルの到達状態を調べる。](/images/pstack-blueprint/illustrations/verification.png)
+
+章の内容をもとにした説明図。
+
 ## 合格条件から必要な証拠を決める
 
 | 確かめたい主張 | 実行する確認 | 引き取る証拠 |

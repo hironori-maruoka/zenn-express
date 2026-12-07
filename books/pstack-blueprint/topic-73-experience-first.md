@@ -2,23 +2,62 @@
 title: "原則 08 experience-first ── 利用者の操作から設計する"
 ---
 
-現実の利用者が辿る操作で候補を比べ、迷いどころや確認の仕方を確かめる。
+## 概要
 
-## 使うとき
-
-開発者が作りやすいという理由だけで導線を採用しない。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 08 experience-first |
+| 何ができるか | 現実の利用者が辿る操作で候補を比べ、迷いどころや確認の仕方を確かめる。 |
+| 使うとき | 機能の完成を、実際に利用者が目的を達成できるかで判断するとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Experience First は「利用者の体験を先に考える」。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-experience-first/SKILL.md) |
 
 ## 実演
 
-この実演では、会議室予約を初めて使う人として、操作から設計を選ぶ場面を扱います。
+### 実行環境
 
-### 操作
+Chromeで予約の選択、取消、再選択、確定を操作。
 
-1. Cedarの09:30を探すという一つの依頼を渡す。
-2. Chromeで満室、確認、取消、元のフォーカス、再確定不可を試す。
-3. 最短クリックだけでなく、迷いやすい場面の違いも比較する。
+### コマンドの概要と意図
+
+**コマンド概要**　初めての利用者が辿る予約操作を基準に試作を比較する。
+
+**実行する理由**　実装の都合で画面案を選ぶと、空きを探して予約する人の迷いを見落とすためです。
+
+**実務での入力例**
+
+> `/pstack:arena` 初めて来た人が、09:30のCedarを迷わず予約できる画面を選びたいです。
+>
+> 同じ予約条件で触れる案を作り、空き枠の発見から確定までの操作を比べてください。
+
+:::details 実演で使った入力（当時の記録）
+
+**入力 1**
+
+> /pstack:arena 初めて使う人が会議室の空き枠を見つけて09:30のCedarを予約できる操作を比較してください。README.mdとslots.jsonを共通入力にします。固定版 Prototype、arena、experience-first、exhaust-the-design-space の定義を実際に読んで使ってください。二つのAgentに同じ依頼で独立した操作可能HTMLを作らせ、scratch/A と scratch/B に分け、各index.htmlを確認してください。候補に他案と採点結果は渡さないでください。採点は後で別プロセスで実ブラウザーを操作して行うので、採用と本実装はここで止めてください。
+
+**入力 2**
+
+> /pstack:poteto-mode 初回に二人の候補が同じ表形式へ収束しました。固定版 Prototype と exhaust-the-design-space と experience-first の定義を読み直し、同じREADMEとslots.jsonの目的を保って、利用者が時刻を先に選び空室を絞れるリスト形式の別案を scratch/C/index.html として実際に作ってください。A/Bは変更せず、二重確定できないこと等の同じ要件を満たしてください。新しい案を選んだとはまだ扱いません。
+
+:::
+
+### コマンド実行後の流れ
+
+![初めて予約する人の目線で、画面を操作する。一覧で探す。候補Aは満室と選択不可が見える。戻り方を試す。確認を取り消し、もう一度選ぶ。同じCedarを確定。候補A・Bは2操作、Cは3操作。](/images/pstack-blueprint/illustrations/topic-73-experience-first.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　初めての人が空き枠を探す"] --> S2["2　満室から取消・再確定まで操作"]
+    S2 --> S3["3　操作数と迷いやすい箇所を比較"]
+```
+
+1. **初めての人が空き枠を探す。** Cedarの09:30を探すという一つの依頼を渡す。
+2. **満室から取消・再確定まで操作。** Chromeで満室、確認、取消、元のフォーカス、再確定不可を試す。
+3. **操作数と迷いやすい箇所を比較。** 最短クリックだけでなく、迷いやすい場面の違いも比較する。
 
 ### 実行結果
 
@@ -26,19 +65,17 @@ title: "原則 08 experience-first ── 利用者の操作から設計する"
 
 ![取消の操作を案内した確認画面](/images/pstack-blueprint/ch91/B-confirmation.png)
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-候補A・B・Cの index.html をそれぞれChromeで開きます。初期画面から確定までのクリックを数え、次に取消とフォーカスを記録します。Cでは先に09:30を選びます。
+```text
+{"variant": "A", "clicksToBook": 2, "cancelReturned": true, "alreadyReserved": true}
+{"variant": "B", "clicksToBook": 2, "cancelReturned": true, "alreadyReserved": true}
+{"variant": "C", "clicksToBook": 3, "cancelReturned": true, "alreadyReserved": true}
+```
 
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
+## 補足
 
-操作数を揃えるため、09:30のCedarを対象にします。候補Cは最初に09:00を表示します。この時間の空き枠Birchなら2操作で確定できます。満室のCedarは選べません。
-
-## 判断の要点
-
-実物の利用者操作から評価を始めると、見た目の好みと操作上の負担を区別できる。
-
-## 教材ファイル
+Cedar は教材の会議室名。空き・満室・確定後の状態に対する操作を比較した。
 
 :::details A/index.html
 
@@ -639,5 +676,3 @@ render();
 ```
 
 :::
-
-[原則「experience-first」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-experience-first/SKILL.md)

@@ -2,23 +2,64 @@
 title: "プレイブック 09 Prototype ── 試作"
 ---
 
-作る前に決めたい問いを一つ示し、捨てられる小さな候補を作り、画面やログで比較する。
+## 概要
 
-## 使うとき
-
-採用後は Feature で実装の境界と検査を組み直す。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 09 Prototype |
+| 何ができるか | 作る前に決めたい問いを一つ示し、捨てられる小さな候補を作り、画面やログで比較する。 |
+| 使うとき | 仕様や操作の方向がまだ決まらず、使える試作品で比較したいとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Prototype は本実装に先立って検証する「試作品」。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/prototype.md) |
 
 ## 実演
 
-この実演では、会議室予約の操作案を、製品実装の前に試す場面を扱います。
+### 実行環境
 
-### 操作
+Chromeで3案を同じ4つの予約枠で比較。
 
-1. 部屋×時刻、時刻×部屋、時刻フィルターの3画面に同じ四枠を載せる。
-2. Chromeで満室を確認し、選択、取消、確定を同じ順で操作する。
-3. 確定までの最短クリックと満室の表示位置を比較する。
+### コマンドの概要と意図
+
+**コマンド概要**　本実装前に会議室予約の操作案を試す。
+
+**実行する理由**　仕様を文章だけで比較すると、初めて使う人が空きを見つけて予約する負担を判断しづらいためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 初めての利用者が09:30のCedarを予約できる画面を試作してください。
+>
+> 時刻から選ぶ案など、操作の順序が異なる案を触れる形で作ってください。
+>
+> 同じ予約条件で比べられるようにし、採用と本実装は保留してください。
+
+:::details 実演で使った入力（当時の記録）
+
+**入力 1**
+
+> /pstack:arena 初めて使う人が会議室の空き枠を見つけて09:30のCedarを予約できる操作を比較してください。README.mdとslots.jsonを共通入力にします。固定版 Prototype、arena、experience-first、exhaust-the-design-space の定義を実際に読んで使ってください。二つのAgentに同じ依頼で独立した操作可能HTMLを作らせ、scratch/A と scratch/B に分け、各index.htmlを確認してください。候補に他案と採点結果は渡さないでください。採点は後で別プロセスで実ブラウザーを操作して行うので、採用と本実装はここで止めてください。
+
+**入力 2**
+
+> /pstack:poteto-mode 初回に二人の候補が同じ表形式へ収束しました。固定版 Prototype と exhaust-the-design-space と experience-first の定義を読み直し、同じREADMEとslots.jsonの目的を保って、利用者が時刻を先に選び空室を絞れるリスト形式の別案を scratch/C/index.html として実際に作ってください。A/Bは変更せず、二重確定できないこと等の同じ要件を満たしてください。新しい案を選んだとはまだ扱いません。
+
+:::
+
+### コマンド実行後の流れ
+
+![Cedarの予約を、三つの画面で試す。候補A。部屋と時刻の一覧。2操作。候補B。一覧から確認欄へ。2操作。候補C。時刻で絞って部屋を選ぶ。3操作。](/images/pstack-blueprint/illustrations/topic-17-prototype.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　同じ会議室データで3案を作る"] --> S2["2　ブラウザーで同じ順に操作"]
+    S2 --> S3["3　クリック数と満室の見え方を比較"]
+```
+
+1. **同じ会議室データで3案を作る。** 部屋×時刻、時刻×部屋、時刻フィルターの3画面に同じ四枠を載せる。
+2. **ブラウザーで同じ順に操作。** Chromeで満室を確認し、選択、取消、確定を同じ順で操作する。
+3. **クリック数と満室の見え方を比較。** 確定までの最短クリックと満室の表示位置を比較する。
 
 ### 実行結果
 
@@ -26,19 +67,17 @@ title: "プレイブック 09 Prototype ── 試作"
 
 ![時刻を選んでから空き部屋を絞る候補C](/images/pstack-blueprint/ch91/C.png)
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-候補A・B・Cの index.html をそれぞれChromeで開きます。初期画面から確定までのクリックを数え、次に取消とフォーカスを記録します。Cでは先に09:30を選びます。
+```text
+{"variant": "A", "clicksToBook": 2, "cancelReturned": true, "alreadyReserved": true}
+{"variant": "B", "clicksToBook": 2, "cancelReturned": true, "alreadyReserved": true}
+{"variant": "C", "clicksToBook": 3, "cancelReturned": true, "alreadyReserved": true}
+```
 
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
+## 補足
 
-操作数を揃えるため、09:30のCedarを対象にします。候補Cは最初に09:00を表示します。この時間の空き枠Birchなら2操作で確定できます。満室のCedarは選べません。
-
-## 判断の要点
-
-試作で意思決定に必要な違いを調べ、検証後に製品側の構造を決める。
-
-## 教材ファイル
+Aは部屋×時刻、Bは時刻×部屋、Cは時刻フィルター付きの案。
 
 :::details A/index.html
 
@@ -639,5 +678,3 @@ render();
 ```
 
 :::
-
-[プレイブック「Prototype」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/prototype.md)

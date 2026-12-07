@@ -10,6 +10,10 @@ title: "92. 公共施設の一覧画面を見本どおりに直す"
 | 機能スキル | [/typescript-best-practices](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-50-typescript-best-practices)、[/no-comments](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-51-no-comments)、[/unslop](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-52-unslop)、[/bro](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-53-bro)、[/technical-writing](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-54-technical-writing) |
 | 原則 | [subtract-before-you-add](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-70-subtract-before-you-add)、[minimize-reader-load](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-71-minimize-reader-load) |
 
+![公共施設の画面を、二つの幅で見本に揃える。見本と寸法を先に固定。780×440と360×660で撮影。同じ画素を比べる。旧版の相違は246,607画素と188,867画素。表示の差を直す。旧CSSを除き、見本のCSSに置換。同条件で再撮影。両方の寸法で見本との差が0画素。](/images/pstack-blueprint/illustrations/demo-92.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 見本と検査を先に固定する
 
 見本は `reference.html`。変更対象は `old.html` で、両者の見出しと表示順は同じです。Visual parity に沿って幅780×高さ440と360×660を比べます。Chrome 158.0.8127.37で画像を撮り、RGBAでいずれかの成分が異なる画素を数え、両方が0なら合格としました。

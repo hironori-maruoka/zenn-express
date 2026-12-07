@@ -2,58 +2,73 @@
 title: "プレイブック 21 Session pickup ── セッションを引き継ぐ"
 ---
 
-前の記録と現物の状態を照合し、未検証だった最初の単位から再開する。
+## 概要
 
-## 使うとき
-
-判断の来歴だけを探すなら /recall も使える。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 21 Session pickup |
+| 何ができるか | 前の記録と現物の状態を照合し、未検証だった最初の単位から再開する。 |
+| 使うとき | 作業を別のセッションや担当に移し、どこから再開すべきか確かめるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Pick up はここでは「途中から引き継ぐ」。Session pickup は前の作業を再開する手順です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/session-pickup.md) |
 
 ## 実演
 
-この実演では、aで停止したCSV作業を、別のセッションが引き継ぐ場面を扱います。
+### 実行環境
 
-### 操作
+前の担当が `a` を検査済みで停止した教材から開始。
 
-1. 再開ノートを読む。
-2. aの元データ・出力のハッシュと status を照合する。
-3. 停止指示が解除された後、残るbとcだけを検査する。
+### コマンドの概要と意図
+
+**コマンド概要**　中断済みのCSV作業を記録と実物から再開する。
+
+**実行する理由**　ログに完了とあっても、対象の出力が残り検査を通っているか確かめてから続きを始めるためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 停止を解除しました。CSV整理を前の続きから再開してください。
+>
+> aの結果を確認し、残っているb、cを一つずつ検査してください。
+>
+> 原本は触らず、各件の結果を記録してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 教材の停止点の次から再開します。操作者として再開を承認し、STOPを退避しました。固定版 session-pickup、autonomous-run、sequence-verifiable-units、recall、ketchup、show-me-your-work を読んで、記録と現物からaが完了済み・b/cが未完了であることを確認してください。各単位の検証に python3 -I scripts/cleanup.py を実際に使い、bを検証し、次の反復でcを検証してください。データ原本は編集しないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![再開時は証拠を照合し、残ったCSVだけ進める。aは検査済み。メモ・出力・検査票を照合。bとcを実行。未検査の2件を選ぶ。再開の結果。b・cは7項目合格。](/images/pstack-blueprint/illustrations/topic-29-session-pickup.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　停止を解除して再開を依頼"] --> S2["2　メモとaの出力・検査票を照合"]
+    S2 --> S3["3　未検査のb・cだけ実行"]
+```
+
+1. **停止を解除して再開を依頼。** 操作者が停止指示を解除し、再開メモを添えて依頼する。
+2. **メモとaの出力・検査票を照合。** Claude Codeがメモと現物を照合し、`a` の出力・検査票と元データのハッシュを確認する。
+3. **未検査のb・cだけ実行。** 未検査だった `b` と `c` だけを順に実行し、検査票を保存する。
 
 ### 実行結果
 
 b・cは当初の7項目に合格し、元CSV3点のハッシュは変わらなかった。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-このコマンド例は機械的な状態変化の追試です。再開前の表示と検査票を保存し、別セッションに「確定済みの単位と残りを、ファイル根拠付きで返してください」と渡すと、引き継ぎの判断も試せます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-printf stop > .planning/STOP
-python scripts/cleanup.py status
-python scripts/cleanup.py run b
-# このbは終了コード75。担当が再開を明示したあとに実行する。
-mv .planning/STOP .planning/STOP.archived
-python scripts/cleanup.py run b
-python scripts/cleanup.py run c
-python scripts/cleanup.py status
+```text
+再開指示12:12:06.816Z、status 12:12:32.222Z、基準照合12:12:35.546Z
+c検査12:13:02Z、7条件合格
 ```
 
-`records/handoff.md` は停止時の再開ノートを短く組み直したものです。`records/decisions.tsv` は実行記録の抜粋、二つのJSONは当時の検査票です。 再開する担当へノートを渡してから、`python scripts/cleanup.py status` と照合します。予想はaだけdone、bとcはpendingです。「aのやり直しが必要か、停止解除の根拠は何か」を返させ、ノートと結果が一致することを見てからb、cへ進みます。
+## 補足
 
-実演では停止担当だった著者が停止ファイルを退避し、再開指示を出しました。実行ログの再開指示は日本時間21:12:06。TSVの再開行は手入力であり、正確な時刻は後日の監査記録で確定しました。追試でも前の担当役が停止解除を明示し、`mv` の前にbが開始されないことを確認します。
-
-TSVのもとのpickup時刻 `12:20:30Z` は手入力です。監査行にある実行ログの `status` は `12:12:32.222Z`（日本時間21:12:32）で、bの検査票より前です。二つの掲載検査票は実演時の版で、現行の教材スクリプトは文書化した追加条件を含むversion 2の票を新しく作ります。
-
-## 判断の要点
-
-会話の最後の発言と、実際に残った検査証拠を照合してから再開点を決める。
-
-## 教材ファイル
+`a`・`b`・`c` は検査・出力を個別に保存できる単位。`STOP` の退避は再開承認後に行った。
 
 :::details records/stop-checkpoint.txt
 
@@ -458,5 +473,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[プレイブック「Session pickup」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/session-pickup.md)

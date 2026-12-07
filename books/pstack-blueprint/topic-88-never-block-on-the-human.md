@@ -2,50 +2,67 @@
 title: "原則 23 never-block-on-the-human ── 人待ちでも進められる作業を選ぶ"
 ---
 
-承認や判断が必須の操作を保留し、独立した可逆の点検を進める。
+## 概要
 
-## 使うとき
-
-操作者の停止や不可逆操作の承認条件は尊重する。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 23 never-block-on-the-human |
+| 何ができるか | 承認や判断が必須の操作を保留し、独立した可逆の点検を進める。 |
+| 使うとき | 人の承認を待つ操作があっても、すでに許可されている別の作業を進められるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Block on は「〜を待つために先へ進めない」。Never Block on the Human は、許可待ちの間も許可済みの仕事を見つける原則です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-never-block-on-the-human/SKILL.md) |
 
 ## 実演
 
-この実演では、CSVのコミットに承認が必要でも、確認できる操作を先に進める場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　Gitの操作が承認待ちでも、許可済みのCSV検査を進める。
 
-1. 承認が必要な操作をコミットに限定する。
-2. 許可された範囲でbとcを検査し、元データのハッシュを確認する。
-3. 検査済み成果と未実施のコミットを別々に引き継ぐ。
+**実行する理由**　承認が必要な操作を保留しつつ、承認済みの仕事まで空待ちにならないようにするためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` CSV整理の停止を解除しました。bとcの検査を進めてください。
+>
+> 停止ファイルのGitへの追加は別の承認を待ち、出力は未コミットのまま結果を残してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 教材の停止点の次から再開します。操作者として再開を承認し、STOPを退避しました。固定版 session-pickup、autonomous-run、sequence-verifiable-units、recall、ketchup、show-me-your-work を読んで、記録と現物からaが完了済み・b/cが未完了であることを確認してください。各単位の検証に python3 -I scripts/cleanup.py を実際に使い、bを検証し、次の反復でcを検証してください。データ原本は編集しないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![承認を待つ操作と、進められる検査を分ける。停止解除後。bを検査して次を判断。保留。承認待ちのGit操作。進める。許可済みのcを検査して引き渡す。](/images/pstack-blueprint/illustrations/topic-88-never-block-on-the-human.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　停止解除後にbを検査"] --> S2["2　承認待ちのGit操作は保留する"]
+    S2 --> S3["3　許可済みのcを検査し結果を渡す"]
+```
+
+1. **停止解除後にbを検査。** 操作者が停止ファイルを退避した状態で再開し、`b` を検査する。
+2. **承認待ちのGit操作は保留する。** ログ用ヘルパーが承認待ちになり、Claude Codeは判断ログに直接追記する。停止ファイルを対象とする `git add` は承認待ちのため保留する。
+3. **許可済みのcを検査し結果を渡す。** 許可済みの `c` の検査を続け、合格を確認する。`b` と `c` の出力は未コミットのまま引き継ぐ。
 
 ### 実行結果
 
-bとcの検査は完了し、コミットは保留として残った。
+`b` と `c` の検査が完了しました。停止ファイルのステージは承認待ちで、`b` と `c` の出力は未コミットでした。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-このコマンド例は機械的な状態変化の追試です。再開前の表示と検査票を保存し、別セッションに「確定済みの単位と残りを、ファイル根拠付きで返してください」と渡すと、引き継ぎの判断も試せます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-python scripts/cleanup.py status
-python scripts/cleanup.py run b
-python scripts/cleanup.py run c
-python scripts/cleanup.py status
+```text
+git addは停止ファイルのみ12:12:57/12:13:00Z。b/cの出力は未コミット
+c検査12:13:02Z、7条件合格
 ```
 
-教材の著者は、停止解除後にb・cを検査する範囲で再開を依頼しました。Claude Codeの再開セッションは、`.planning/STOP` の変更を追加する `git add` の承認が得られず、そのステージ操作を見送りました。同じセッションが許可済みの検査を続け、cでは `python3 -I scripts/cleanup.py run c` を日本時間21:13:02に実行して7条件に合格しました。先に済んでいたbは21:12:33の検査票があり、b・cの出力は未コミットです。運用の追試では「bとcの検査は続けてよい。ステージとコミットは別承認まで保留する」と伝え、上の検査後に、作業者が検査票の所在と未コミットを区別して返すことを確認します。
+## 補足
 
-## 判断の要点
-
-承認が必要な変更まで勝手に進めることなく、可逆な調査や検査はできる。
-
-## 教材ファイル
+停止の解除後、データの検査は許可済み。Gitへの追加とコミットは別の承認対象。
 
 :::details records/operations.txt
 
@@ -361,5 +378,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[原則「never-block-on-the-human」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-never-block-on-the-human/SKILL.md)

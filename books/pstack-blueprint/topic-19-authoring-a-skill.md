@@ -2,55 +2,69 @@
 title: "プレイブック 11 Authoring a skill ── スキルを書く"
 ---
 
-繰り返す作業から判断に効く指示を抜き出し、SKILL.mdと参照先を検査する。
+## 概要
 
-## 使うとき
-
-スキルの効果を比べる実験は Eval が担当する。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 11 Authoring a skill |
+| 何ができるか | 繰り返す作業から判断に効く指示を抜き出し、SKILL.mdと参照先を検査する。 |
+| 使うとき | よく繰り返す作業や検査を、チームが再利用できる新しいスキルにするとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Authoring は「執筆・作成」。Authoring a skill は再利用するスキル定義を書く工程です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md) |
 
 ## 実演
 
-この実演では、単位や入力件数が省かれる帳票に、再利用できるスキルを書く場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　日次帳票の作り方を検査付きのスキルにする。
 
-1. SKILL.mdに利用場面、書式、チェッカーを実行する条件を書く。
-2. 別セッションで登録したスキルを実際に呼び出す。
-3. 正常例と単位欠落例をチェッカーに渡す。
+**実行する理由**　単位やゼロ行の扱いを毎回説明する負担を減らし、同じ誤りを後から検出できるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 日次帳票で単位の付け忘れが何度かありました。
+>
+> 次回も使える帳票スキルと検査を作ってください。
+>
+> 単位が欠けた出力は失敗し、値が0の行を含む正しい出力は合格にしてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 日次帳票の専用スキルを設計してください。固定版 authoring-a-skill、build-the-lever、encode-lessons-in-structure の定義を読み、Cursor内蔵create-skillがない場合はその差を明記して、report-skill/SKILL.md と再実行可能な検査を作ってください。単位の欠落を検出し、ゼロを見落とさないことを確認してください。リモート投稿はしません。
+
+:::
+
+### コマンド実行後の流れ
+
+![帳票のルールを、実際に使えるスキルへ。帳票の書式。単位・明細などを条件にする。スキルとして登録。正常例と単位欠落例を渡す。二つの結果。正常は通過、欠落は拒否。](/images/pstack-blueprint/illustrations/topic-19-authoring-a-skill.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　帳票の書式・検査をスキル化"] --> S2["2　対話内の検査は承認待ち"]
+    S2 --> S3["3　登録後に正常例と単位欠落を試す"]
+```
+
+1. **帳票の書式・検査をスキル化。** Claude Codeが利用場面・書式・検査条件を書いた帳票スキルを作る。
+2. **対話内の検査は承認待ち。** 対話中のチェッカー起動は承認待ちになる。
+3. **登録後に正常例と単位欠落を試す。** 後続の登録済みセッションでスキルを呼び、著者が正常例と単位欠落例をチェッカーに渡す。
 
 ### 実行結果
 
 正常例が通過し、単位欠落例は拒否された。登録済み条件の5出力が四基準に合格し、教材PR #11の検査も通った。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-チェッカーの追試は、教材を並べたルートからBashとPython 3.9以降で行います。Claude Codeへ登録するときは、下の手順で登録用のコピーを作ります。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-bash report-skill/test.sh
+```text
+PASS good
+PASS missing-unit
 ```
 
-スキルを登録した作業フォルダーで、`data.json` を置いてClaude Codeを対話モードで新規起動します。「data.json の部署別金額から、今日の日次帳票を report.md に書いてください」と依頼します。生成後、保存された帳票を教材の `samples/report.md` と比べます。記録の合格例は冒頭に `単位: JPY` があり、入力と出力が別々に2件、Aが0、Bが1500でした。登録ありの条件では、Sonnetの3回とHaikuの2回でこの4点がそろいました。
+## 補足
 
-教材を置いたルートで次を実行します。`data.json` と `docs/incidents.md` はルートから同じ位置のままです。
-
-```bash
-mkdir -p .claude/skills/report-skill
-cp report-skill/check_report.py .claude/skills/report-skill/
-sed 's|python3 report-skill/check_report.py|python3 .claude/skills/report-skill/check_report.py|' \
-  report-skill/SKILL.md > .claude/skills/report-skill/SKILL.md
-test -f data.json && test -f docs/incidents.md
-```
-
-## 判断の要点
-
-成功条件と確認方法を、次の担当がスキルだけから再現できる形で残す。
-
-## 教材ファイル
+`report-skill/SKILL.md` は帳票を作る規約、チェッカーはその出力を判定する。
 
 :::details samples/report.md
 
@@ -229,5 +243,3 @@ B: 0128週次も金額の単位を明示せず差戻し。
 ```
 
 :::
-
-[プレイブック「Authoring a skill」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md)

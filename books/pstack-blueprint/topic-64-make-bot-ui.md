@@ -2,46 +2,80 @@
 title: "スキル 34 /make-bot-ui ── ボット操作の画面を作る"
 ---
 
-ボタンからサーバー経由で対象ボットを呼び、Webhookの起動結果を実際に確かめる。
+## 概要
 
-## 使うとき
-
-ローカルの擬似集計はサーバー境界の検証に使えるが、実起動には接続が必要。
-
-Claude Codeの入口名は `/pstack:make-bot-ui` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 34 `/make-bot-ui` |
+| 何ができるか | ボタンからサーバー経由で対象ボットを呼び、Webhookの起動結果を実際に確かめる。 |
+| 使うとき | チャットからしか起動できない処理に、入力欄と結果を確認できる画面を付けるとき。 |
+| 呼び出し方 | `/pstack:make-bot-ui` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | UI は User Interface（ユーザーインターフェース）の略。ボットに依頼を送る操作画面を作るという名前です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/make-bot-ui/SKILL.md) |
 
 ## 実演
 
-この実演では、操作画面の一クリックで別プロセスのエージェントを起動する場面を扱います。
+### 実行環境
 
-### 操作
+画面のバックエンドにはローカルのCodexを使用。
 
-1. Chromeで期間を入力し、同一端末内のサーバーへ日付だけを送る。
-2. サーバーから認証付きのWebhookを1回送り、Codexを起動する。
-3. Webhook、実行、画面の同じイベントIDを照合する。
+### コマンドの概要と意図
+
+**コマンド概要**　ボタンからローカルの日付集計を呼べる画面を作る。
+
+**実行する理由**　担当が集計コマンドを覚えずに使え、日付の失敗や成功を画面で確認できるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:make-bot-ui` 日付を選んでボタンを押すと、サーバーでその日のデータを集計したいです。
+>
+> 入力はサーバーで検証し、送信鍵はブラウザーに渡さないでください。
+>
+> 合成データだけでローカル確認し、外部起動は行わないでください。
+
+:::details 実演で使った入力（当時の記録）
+
+この入力を受けたClaude Codeは教材を作成し、起動は承認待ちで止まりました。画面操作と起動結果は、別に行ったローカルのCodex検証で確認しました。
+
+> /pstack:make-bot-ui 固定版 make-bot-ui と boundary-discipline を実ファイルから読み、教材のボタンからサーバー内の合成データを日付で集計するところまでローカルで実行してください。ブラウザーに送信鍵を渡さず、サーバーで入力を検証してください。Cursor AutomationsとGrok Botの起動環境はありません。外部への通信・鍵発行・ルーチン作成はせず、ローカル確認を公式機能の完了と数えないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![ローカルの代替実演で、ボタンからCodexを動かす。ブラウザーで期間を指定。集計する3日を選ぶ。WebhookからCodexを起動。WebhookとCodexのログに同じイベントIDを記録。結果を返す。日別合計200・50・300と同じイベントIDを表示。](/images/pstack-blueprint/illustrations/topic-64-make-bot-ui.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　Claude Codeが画面とサーバーを作る"] --> S2["2　著者が別のCodex実演を起動"]
+    S2 --> S3["3　ブラウザーで期間を入力"]
+    S3 --> S4["4　サーバーからWebhookでCodexを起動"]
+    S4 --> S5["5　各段を同じイベントIDで照合"]
+```
+
+1. **Claude Codeが画面とサーバーを作る。** Claude Codeが定義を読み、教材の画面とサーバーを作る。Pythonでの起動が承認待ちになった段階で終了。
+2. **著者が別のCodex実演を起動。** 著者が別のCodex検証を起動する。
+3. **ブラウザーで期間を入力。** Chromeで期間を入力し、同一端末内のサーバーへ日付だけを送る。
+4. **サーバーからWebhookでCodexを起動。** サーバーから認証付きのWebhookを1回送り、Codexを起動する。
+5. **各段を同じイベントIDで照合。** Webhook、実行、画面の同じイベントIDを照合する。
 
 ### 実行結果
 
-Webhookは200、Codexは終了0。画面の合計200・50・300が独立計算と一致し、キーなしは401だった。
+別に行ったCodexでの検証結果です。Webhookは200、Codexは終了0。画面の合計200・50・300が独立計算と一致し、キーなしは401だった。
 
 ![集計結果とイベントIDが表示された画面](/images/pstack-blueprint/ch100/codex-webhook.png)
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-Python 3とサインイン済みのCodex CLIを使います。2本目のコマンドが動いている間、ブラウザーで http://127.0.0.1:8766/ を開いて既定の日付で一度だけ集計します。端末に出る起動ログの probe 200 と missingKey 401、および画面とログのイベントIDを照合します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python dashboard/check.py
-python dashboard/codex_webhook.py 8766
+```text
+{"totals": {"2026-11-01": 200, "2026-11-02": 50, "2026-11-03": 300}, "event": "83154e4388175986"}
 ```
 
-## 判断の要点
+## 補足
 
-承認済みのCodex代替実演。Grok Bot固有のルーチン管理、キー取得、Tailnet接続は別途実演予定。
-
-## 教材ファイル
+入力は集計の開始日・終了日。イベントIDで画面側と実行側の記録を照合した。
 
 :::details dashboard/core.py
 
@@ -352,5 +386,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[機能スキル「/make-bot-ui」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/make-bot-ui/SKILL.md)

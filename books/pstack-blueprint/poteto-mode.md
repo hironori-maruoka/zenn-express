@@ -6,6 +6,10 @@ title: "依頼を作業に変える /poteto-mode"
 
 「貸出状況の一覧に、返却期限で絞り込む操作を追加して」と頼むと、エージェントは変更を始められます。ここに「今日が期限の貸出を含める」「絞り込みを解除すると元の一覧に戻る」と加えると、どんな結果を合格とするかまで伝わります。`/poteto-mode` では、この目的と合格条件から使うプレイブックを選びます。
 
+![同じコードでも、欲しい結果で手順が分かれる。共通の対象。同じコードや画面。現状を知りたい。Investigationで調べる。動作を直したい。Bug fixで再現し修正。](/images/pstack-blueprint/illustrations/poteto-mode.png)
+
+章の内容をもとにした説明図。
+
 ## 依頼には、欲しい結果と確かめ方を書く
 
 次は、図書貸出の一覧に操作を追加する想定の依頼です。Cursorではスラッシュメニューで `/poteto-mode` を選んでから依頼を送ります。Claude Codeでは `/pstack:poteto-mode` を使います。スキルの添付方法や継続利用の設定は[Claude Codeで試す](https://zenn.dev/h_m/books/pstack-blueprint/viewer/extending-pstack#claude-codeで試す)で扱います。 [公式の依頼ガイド](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/02-poteto-mode.md#what-goes-in-a-prompt)

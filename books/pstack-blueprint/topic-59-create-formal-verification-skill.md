@@ -2,67 +2,82 @@
 title: "スキル 29 /create-formal-verification-skill ── 形式検証を作る"
 ---
 
-守りたい性質と仮定を定義し、モデル、証明または探索を再実行できる形にする。
+## 概要
 
-## 使うとき
-
-使える操作が変わった後のモデルの保守には対応する更新スキル。
-
-Claude Codeの入口名は `/pstack:create-formal-verification-skill` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 29 `/create-formal-verification-skill` |
+| 何ができるか | 守りたい性質と仮定を定義し、モデル、証明または探索を再実行できる形にする。 |
+| 使うとき | 順序や状態の組み合わせに関わる性質を、再実行できる形式検証として作るとき。 |
+| 呼び出し方 | `/pstack:create-formal-verification-skill` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Formal verification は「形式検証」。モデルと性質を明示し、反例の有無を機械で調べることです。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/create-formal-verification-skill/SKILL.md) |
 
 ## 実演
 
-この実演では、配送ジョブで、取消後の完了が禁止されることを形式検証にする場面を扱います。
+### 実行環境
 
-### 操作
+形式モデルはJavaのTLC、実装側はNode.jsのテストで検査。
 
-1. 状態とイベントをTLA+に書き NoDeliveryAfterCancel を検査する。
-2. 取消後に届くモデルを別コピーで作り、TLCに反例を出させる。
-3. 実コードにも同種の違反を一時導入し、テストが落ちることを確かめて復元する。
+### コマンドの概要と意図
+
+**コマンド概要**　取消後に配達されない条件を、チームで使う形式検証スキルにする。
+
+**実行する理由**　配送と取消のイベント順を網羅し、次の担当も同じ範囲と条件で検査できるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:create-formal-verification-skill` 配送を取り消した後に配達済みにならないことを検証したいです。
+>
+> 基本と再試行ありのTLA+モデル、違反が起きる反例用の版を用意してください。
+>
+> 検査対象・保証範囲・再実行コマンドを、リポジトリの検証スキルにまとめてください。
+
+実演で記録された呼び出しは `/pstack:poteto-mode` です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 配送の型設計の次に、固定版 create-formal-verification-skill と maintain-formal-verification-skill を参照して、取消済みの配達が起きないTLA+モデルと検証スキルを教材内に用意してください。最初のモデルと、再試行状態を含める仕様変更後のモデルを formal/ の別ファイルに分け、設定も作ってください。仕様変更による検査条件の変更を明記し、利用できなければTLCの実行結果は作らないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![取消後に配達へ進めるか、検証モデルで調べる。確かめる条件。取消のあとに配達しない。基本・再試行モデル。それぞれ4・13状態で成立。反例用モデル。ready → cancelled → delivered。](/images/pstack-blueprint/illustrations/topic-59-create-formal-verification-skill.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　取消後の配達を検証モデルにする"] --> S2["2　著者が正常モデルと反例を検査"]
+    S2 --> S3["3　実装の別コピーでも失敗を再現"]
+```
+
+1. **取消後の配達を検証モデルにする。** Claude Codeが取消後の配達を禁止する性質を定義し、モデルと、プロジェクト用の `verify-delivery-cancel` スキルを作る。
+2. **著者が正常モデルと反例を検査。** 対話でJava起動は承認待ちになる。後に著者が正常・反例モデルをTLCで検査する。
+3. **実装の別コピーでも失敗を再現。** 同じ違反をコードの別コピーにも導入し、テストの失敗と復元後の合格を確認する。
 
 ### 実行結果
 
-モデルは ready→cancelled→delivered の反例。コード側の変種は9件中6件失敗し、復元すると9件通った。
+Claude Codeがモデルと、対象・条件・実行方法をまとめた検証スキルを作成しました。著者の後続のTLC検査では、基本モデル4状態と再試行モデル13状態の探索範囲で `NoDeliveryAfterCancel` が成立しました。反例用のモデルは `ready → cancelled → delivered` に到達しました。別に行ったNode.jsの実装検査では、コード側の変種で9件中6件が失敗し、復元すると9件すべて合格しました。
 
-## この章で追試する
+**TLCとNode.jsの検査ログ（抜粋）**
 
-Node.js 24、Java、TLA+ Tools v1.7.4 の tla2tools.jar を使います。TLA2TOOLS にJARの絶対パス、PSTACK_PLUGIN_DIR に固定版配布物の harness/pstack/claude-code の絶対パスを設定してください。必要なら JAVA にjava実行ファイルの絶対パスを設定します。各 --out は新しい出力先を使い、出力内の report.md で成立と反例を確認します。
+```text
+## NoDeliveryAfterCancel breaks
+The shortest path has 2 steps:
+0. state="ready" everCancelled=FALSE
+1. Next: state="cancelled" everCancelled=TRUE
+2. Next: state="delivered" everCancelled=TRUE
 
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-node --disable-warning=ExperimentalWarning "$PSTACK_PLUGIN_DIR/skills/statechart/scripts/statechart.ts" formal/Delivery.tla --config formal/Delivery.cfg --out verified-Delivery
-node --test test/characterization.test.mjs test/step.test.mjs
+pass-before.log:ℹ pass 9
+intentional-break.log:ℹ pass 3
+pass-restored.log:ℹ pass 9
 ```
 
-同じ約束を意図的に破ります。教材の変種は、取消済みの状態で `complete` を受けたときだけ `delivered` へ移ります。Nodeのテストは新しい作業フォルダーへ複製してから実行します。
+## 補足
 
-```bash
-node --disable-warning=ExperimentalWarning "$PSTACK_PLUGIN_DIR/skills/statechart/scripts/statechart.ts" formal/DeliveryBroken.tla --config formal/DeliveryBroken.cfg --out broken-Delivery
-cat broken-Delivery/report.md
-
-mkdir -p broken-code/test
-cp test/characterization.test.mjs test/step.test.mjs broken-code/test/
-cp run.mjs broken-code/run.mjs
-cp -r .baseline-check broken-code/.baseline-check
-cp variants/step-broken.mjs broken-code/step.mjs
-node broken-code/run.mjs cancel complete
-node run.mjs cancel complete
-(cd broken-code && node --test test/characterization.test.mjs test/step.test.mjs)
-node --test test/characterization.test.mjs test/step.test.mjs
-```
-
-変種を渡したstatechartコマンドは終了コード1で結果を保存します。シェルがエラー時に止まる設定なら、次の `cat` は別に実行します。モデルのレポートで `NoDeliveryAfterCancel` が破れ、`ready → cancelled → delivered` が出ます。変種のテストは9件中6件が失敗します。最後に元の教材を実行すると9件が通ります。
-
-`/pstack:create-formal-verification-skill` が作成した方針を初版の追試用に抜粋し、実行時点の入口を追記したものが `.claude/skills/verify-delivery-cancel/SKILL.md` です。作業フォルダーでClaude Codeを新規起動し、`/verify-delivery-cancel` に「取消後に配達されないことを、基準モデル、反例モデル、Nodeのテストで確認してください」と渡せます。元の作成セッションではTLCをあらためて実行できる環境がなく、上に載せたTLCと反例はJavaを用意した後の著者の実行です。
-
-変種側のCLIは `delivered`、元のCLIは `cancelled`。CLIを起動するテストは各テストファイルから `../run.mjs` の絶対パスを求めます。変種側では `broken-code/run.mjs` が同じフォルダーの変種 `step.mjs` を読みます。抽出した教材でNodeを再実行し、変種は9件中6件失敗、元は9件合格と確認しました。
-
-## 判断の要点
-
-検証器が通る様子と、守るべき条件が破られたときに落ちる様子を両方残す。
-
-## 教材ファイル
+`NoDeliveryAfterCancel` は、いったん取り消した配送が配達済みに進まない性質。
 
 :::details records/test-results.txt
 
@@ -515,5 +530,3 @@ test("unknown input is dropped at the boundary, never reaching step", () => {
 ```
 
 :::
-
-[機能スキル「/create-formal-verification-skill」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/create-formal-verification-skill/SKILL.md)

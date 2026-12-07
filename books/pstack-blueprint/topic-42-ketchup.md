@@ -2,54 +2,72 @@
 title: "スキル 12 /ketchup ── 途中参加者に概要を渡す"
 ---
 
-現在地、前回からの変更、判断待ちの点を短く整理する。
+## 概要
 
-## 使うとき
-
-再開して実作業を続けるのは Session pickup。
-
-Claude Codeの入口名は `/pstack:ketchup` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 12 `/ketchup` |
+| 何ができるか | 現在地、前回からの変更、判断待ちの点を短く整理する。 |
+| 使うとき | 途中から参加した人に、前回から変わった点と判断待ちを短く共有するとき。 |
+| 呼び出し方 | `/pstack:ketchup` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Ketchup は「ケチャップ」。進捗に追いつくという catch up と響きが近く、公式定義もその用途を説明しています。命名経緯は確認できません。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/ketchup/SKILL.md) |
 
 ## 実演
 
-この実演では、途中参加した担当にCSV作業の現在地を渡す場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　途中参加の担当へCSV整理の現在地を渡す。
 
-1. /pstack:ketchup に期間と完了・保留・次の操作を指定する。
-2. aの完了、b・cの残り、停止状態を整理する。
-3. 作業後もコミットのような未承認事項を保留に残す。
+**実行する理由**　担当が過去の経緯を全部読み直す時間を省き、確認すべき出力と次の操作を把握できるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:ketchup` CSV整理を今日から引き継ぎます。
+>
+> 終わっているもの、停止理由、次に実行する単位を短くまとめてください。
+>
+> 判断に使ったログと出力への参照も付けてください。
+
+実演で記録された呼び出しは `/pstack:poteto-mode` です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 教材の停止点の次から再開します。操作者として再開を承認し、STOPを退避しました。固定版 session-pickup、autonomous-run、sequence-verifiable-units、recall、ketchup、show-me-your-work を読んで、記録と現物からaが完了済み・b/cが未完了であることを確認してください。各単位の検証に python3 -I scripts/cleanup.py を実際に使い、bを検証し、次の反復でcを検証してください。データ原本は編集しないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![新しい担当に、終わったことと保留を渡す。停止時。aの検査完了で中断。再開後。b・cの検査も合格。引き継ぐ保留。コミットの判断が残る。](/images/pstack-blueprint/illustrations/topic-42-ketchup.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　再開の対話で作業記録を読む"] --> S2["2　aで停止した時点と再開後を分ける"]
+    S2 --> S3["3　b・c合格とコミット待ちを伝える"]
+```
+
+1. **再開の対話で作業記録を読む。** `/pstack:poteto-mode` で再開を依頼し、Claude Codeが `ketchup` の定義と作業記録を読む。
+2. **aで停止した時点と再開後を分ける。** `a` が完了した時点での停止と、`b`・`c` の再開後の検査結果を分けて整理する。
+3. **b・c合格とコミット待ちを伝える。** `b`・`c` の検査完了と、コミット待ちを分けて伝える。
 
 ### 実行結果
 
 報告は検査済みと保留を区別し、b・cの検査が終わってもコミットは保留とした。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-このコマンド例は機械的な状態変化の追試です。再開前の表示と検査票を保存し、別セッションに「確定済みの単位と残りを、ファイル根拠付きで返してください」と渡すと、引き継ぎの判断も試せます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-python scripts/cleanup.py status
-python scripts/cleanup.py run b
-python scripts/cleanup.py run c
-python scripts/cleanup.py status
+```text
+selftest 4件合格、a=12:10:53Z、b開始前に停止75、途中ファイルなし
+git addは停止ファイルのみ12:12:57/12:13:00Z。b/cの出力は未コミット
+c検査12:13:02Z、7条件合格
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:ketchup を使ってください。目的は「途中参加した担当にCSV作業の現在地を渡す」です。/pstack:ketchup に期間と完了・保留・次の操作を指定する。入力、判断根拠、確認できた範囲を返してください。
-
-`records/handoff.md` は停止時の再開ノートを短く組み直したものです。`records/decisions.tsv` は実行記録の抜粋、二つのJSONは当時の検査票です。 「停止時点からcの検査までを4文で、新しい担当に説明してください。完了・保留・根拠を入れてください」と依頼します。答え合わせは、停止時点ではaのみ済み、再開後にbとcが済み、b/cの出力は未コミット、という三点です。
-
-## 判断の要点
-
-途中参加者がまず何を確かめればよいかまで分かる状態が、引き継げる要約になる。
-
-## 教材ファイル
+作業履歴は `a` の後で中断し、承認後に `b`・`c` が検査済みになった。
 
 :::details records/c.verify.json
 
@@ -428,5 +446,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[機能スキル「/ketchup」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/ketchup/SKILL.md)

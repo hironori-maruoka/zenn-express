@@ -2,58 +2,68 @@
 title: "プレイブック 20 Multi-phase plan ── 段階計画"
 ---
 
-依存関係、作業単位、各段階の合格条件を示した計画書を渡す。
+## 概要
 
-## 使うとき
-
-計画を出す作業と、その承認を得て実施する作業は別の段階。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 20 Multi-phase plan |
+| 何ができるか | 依存関係、作業単位、各段階の合格条件を示した計画書を渡す。 |
+| 使うとき | 複数の段階を持つ移行や変更で、順序・依存・各段階の合格条件を先に決めるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Multi-phase plan は「複数段階の計画」。各段階の依存と完了条件を定めます。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md) |
 
 ## 実演
 
-この実演では、配送ジョブの内部APIを複数段に分けて移行する場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　配送APIの移行を依存順と合格条件付きで計画する。
 
-1. 外から見える取消と配達の挙動を列挙する。
-2. 特性化テストの合格と旧APIの置き換えを別の確認点にする。
-3. 計画を書いたところで止め、別の担当セッションが実装に進む。
+**実行する理由**　内部の呼び出し先をまとめて変える前に、段階ごとに何を検査するか、どこで止められるかを決めるためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 配送ジョブの内部APIを段階的に移行したいです。
+>
+> 現行の呼び出し元を調べ、各段階の依存関係と合格条件を整理してください。
+>
+> 取消後に配達できない契約も含め、実装前の引き渡しで止めてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 配送ジョブの内部API移行を段階で計画し、引き渡しで止めてください。固定版 multi-phase-plan プレイブックと blast-radius スキルを参照し、現行呼出し元、独立の範囲、取消後の配達不可、互換性、型の条件、合格条件を挙げてください。実装はまだ不要です。
+
+:::
+
+### コマンド実行後の流れ
+
+![APIを替える前に、壊せない挙動を決める。条件を列挙。取消のあとで配達しない。計画を二段にする。先に検査、次にAPI置換。計画を渡す。実装は次のセッションへ。](/images/pstack-blueprint/illustrations/topic-28-multi-phase-plan.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　取消と配達の外部条件を列挙"] --> S2["2　検査とAPI置換を別段階に分ける"]
+    S2 --> S3["3　計画を渡して実装は別セッションへ"]
+```
+
+1. **取消と配達の外部条件を列挙。** 外から見える取消と配達の挙動を列挙する。
+2. **検査とAPI置換を別段階に分ける。** 特性化テストの合格と旧APIの置き換えを別の確認点にする。
+3. **計画を渡して実装は別セッションへ。** 計画を書いたところで止め、別の担当セッションが実装に進む。
 
 ### 実行結果
 
 計画担当は実装前で停止。次の実行で旧・新CLIとも cancelled になることを確かめた。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node .baseline-check/run.mjs cancel complete
-node run.mjs cancel complete
-node --test test/characterization.test.mjs test/step.test.mjs
+```text
+cancelled
 ```
 
-計画の追試では、旧版の `.baseline-check/job.mjs` と `.baseline-check/run.mjs` を先に渡し、`plan/PLAN.md` は答え合わせまで伏せます。入力は「配送ジョブの `oldStep` を型付きAPIへ移し、CLI出力と取消後の振る舞いを保ってください。再試行は対象外です。独立に進められるPR、先に必要な検査、各PRの合格条件を計画に書き、承認を待ってください」です。返答を保存し、教材の計画書抜粋と比較します。特性化テストと新APIは独立、呼び出し元の移行は両方の完了後で、互換性の合格条件はCLI出力の完全一致です。承認待ちの時点の作業差分を確かめた後、上のコマンドで移行後の実装を検査できます。
+## 補足
 
-特性化テストを旧・新の両方に適用します。旧版のコピーはルートを分けるため、テストファイルを変更せずそのまま実行できます。
-
-```bash
-mkdir -p .baseline-check/test
-cp test/characterization.test.mjs .baseline-check/test/
-node --test .baseline-check/test/characterization.test.mjs
-node --test test/characterization.test.mjs
-```
-
-両方で同じCLIの標準出力と状態遷移を確かめられます。この章の `test/step.test.mjs` は移行後のAPIに対する追加検査です。
-
-章から抽出した教材での確認結果は、旧版5件合格、新版5件合格です。`new URL("../run.mjs", import.meta.url)` で、テストファイルの一つ上にあるCLIの絶対パスを指定します。コピー側は `.baseline-check/run.mjs`、元のファイルは作業ルートの `run.mjs` を起動しました。両方とも引数がない場合に出力なし、`bogus` では `ready`、`cancel complete` では `cancelled` です。
-
-## 判断の要点
-
-フェーズの終点には作業名と、その時点で見せられる証拠を置く。
-
-## 教材ファイル
+配送ジョブは取消後に配達済みへ変化しない。この契約を移行前後の基準にした。
 
 :::details plan/PLAN.md
 
@@ -330,5 +340,3 @@ test("unknown input is dropped at the boundary, never reaching step", () => {
 ```
 
 :::
-
-[プレイブック「Multi-phase plan」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md)

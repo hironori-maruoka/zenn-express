@@ -10,6 +10,10 @@ title: "97. 長いデータ整理を安全に止め、別のセッションで�
 | 機能スキル | [/figure-it-out](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-37-figure-it-out)、[/recall](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-41-recall)、[/ketchup](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-42-ketchup)、[/ketchup-video](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-43-ketchup-video)（字幕案。描画は著者）、[/show-me-your-work](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-65-show-me-your-work) |
 | 原則 | [guard-the-context-window](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-87-guard-the-context-window)、[never-block-on-the-human](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-88-never-block-on-the-human)、[sequence-verifiable-units](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-84-sequence-verifiable-units) |
 
+![長い作業を、CSV一件の区切りで次へ渡す。aを検査して停止。bは開始前で止まり、途中ファイルはなし。別セッションで再開。記録を照合しbとcだけ検査。検査結果を渡す。bとcは合格。コミットは保留。](/images/pstack-blueprint/illustrations/demo-97.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 安全な区切りで止める
 
 `/figure-it-out` と Autonomous run を参照し、元データを変更しない、1単位ずつ出力する、検査に合格した出力だけを確定するという条件を設けました。各ファイルは、元CSVと出力のハッシュを検査結果と照合して完了を判断します。`/pstack:figure-it-out` を直接起動し、完了フラグを信じる案とハッシュを照合する案を検討しました。著者が退避したコピーの `out/a.csv` をわざと書き換えると、完了フラグは `done` のままで、ハッシュ方式は `stale` と判定しました。Sequence Verifiable Units を適用した区切りです。

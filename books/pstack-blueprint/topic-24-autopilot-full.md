@@ -2,57 +2,83 @@
 title: "プレイブック 16 Autopilot-full ── 独立PRを自律管理する"
 ---
 
-独立した変更を分け、実装者とは別に動作を検証し、条件がそろった対象だけ扱う。
+## 概要
 
-## 使うとき
-
-依存する変更の採点や出荷判断はベースからの順序が必要。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 16 Autopilot-full |
+| 何ができるか | 独立した変更を分け、実装者とは別に動作を検証し、条件がそろった対象だけ扱う。 |
+| 使うとき | 検証から統合まで任せ、個々のPRの判定を取りながら進めるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Autopilot は「自動操縦」。Full は、承認範囲内で検査から統合まで進めるフル運用を表します。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-full.md) |
 
 ## 実演
 
-この実演では、名前整形と件数計算を独立して開発・検査・統合する場面を扱います。
+### 実行環境
 
-### 操作
+独立した2本の教材用PRを個人の非公開GitHubリポジトリで検証。
 
-1. 作業ツリーと担当を分け、PR #14と#15を作る。
-2. OPENのうちに各headの別担当判定とCIを突き合わせる。
-3. 承認後に両headを指定して専用trunkへ統合する。
+### コマンドの概要と意図
+
+**コマンド概要**　独立した2件を並行で進め、担当とは別の検査を通して統合する。
+
+**実行する理由**　実装した担当の自己確認だけで着地させず、各変更の実動作とCIが最新コミットで合格したことを確かめるためです。
+
+公式手順ではCursorのクラウド担当が各PRを受け持ちます。Claude Codeでは担当を別々のworktreeに分けられます。教材ではこの分離に加え、後続のローカル検査と教材用PRで判断材料をそろえました。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 名前整形と件数計算を、別々のブランチとPRで進めてください。
+>
+> 各変更を別の担当に実動作で検査させ、最新コミットのCIも確認してください。
+>
+> 対象はこの2件だけで、マージ前には私の承認を待ってください。
+
+教材で実動作を確認する担当には、対象のコミットを開いた別のworktreeで `node --test` を実行し、観測したふるまいと判定を記録してもらいます。
+
+実演で記録された呼び出しは `/pstack:swarm` です。 この対話では差分を分けるところまで進み、テスト実行は承認待ちで止まりました。
+
+:::details 実演で使った入力（当時の記録）
+
+下は情報を集めた対話の入力です。GitHubでのPR操作とCIの照合は、その後の教材用リポジトリで行いました。
+
+> /pstack:swarm 教材の二つの独立変更をレビューします。固定版 swarm、interrogate、separate-before-serializing-shared-state、opening-a-pr、babysit、autopilot-full を参照し、各ローカルworktreeで変更とテストが分離されていることを実際に確認してください。可能なら実装者とは別の二人の読み取り担当に検査を分けて、結果を統合します。GitHubへの書き込みとマージは対象外なので未実施と明記。
+
+:::
+
+### コマンド実行後の流れ
+
+![独立したPRは、検証から統合まで別々に追える。PR #14 整形。内部の空白を維持。独立判定と同じheadのCIを照合。承認後にMERGED。PR #15 計数。空は0件、2要素は2件。独立判定と同じheadのCIを照合。承認後にMERGED。](/images/pstack-blueprint/illustrations/topic-24-autopilot-full.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　対話で整形と計数を担当分け"] --> S2["2　独立したブランチからPRを作成"]
+    S2 --> S3["3　各PRを別担当が確認しCIと照合"]
+    S3 --> S4["4　承認後に2件を別々に統合"]
+```
+
+1. **対話で整形と計数を担当分け。** `/pstack:swarm` でローカルの整形と計数を独立担当へ振り分ける。このセッションはコマンドの実行権限で止まる。
+2. **独立したブランチからPRを作成。** 作業ツリーと担当を分け、PR #14と#15を作る。
+3. **各PRを別担当が確認しCIと照合。** OPENのうちに各headの別担当判定とCIを突き合わせる。
+4. **承認後に2件を別々に統合。** 承認後に両headを指定して専用trunkへ統合する。
 
 ### 実行結果
 
-整形は内部空白を保持、計数は0件と2件を返すことを個別にPASSと判定。両方MERGEDになった。
+後続のGitHub操作で確認した結果です。整形は内部空白を保持、計数は0件と2件を返すことを個別にPASSと判定。両方MERGEDになった。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-以下は整形・計数を個別に確かめるローカル検査です。PRを試す場合は自分の検証用リポジトリでブランチを分け、CIログには git rev-parse HEAD の結果を記録します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-node checks/format-probe.mjs
-node checks/count-probe.mjs
+```text
+{"pr": 14, "head": "8a8d1be89dff6cf4e8b3908860eb9b1f3d456732", "ciRun": 46663574015, "checkedOut": "8a8d1be89dff6cf4e8b3908860eb9b1f3d456732", "independentVerdict": "PASS", "mergedAt": "2026-12-01T14:07:37Z"}
+{"pr": 15, "head": "07e09c9117aa00d308b903925013ec8498bc090e", "ciRun": 46663581479, "checkedOut": "07e09c9117aa00d308b903925013ec8498bc090e", "independentVerdict": "PASS", "mergedAt": "2026-12-01T14:07:42Z"}
 ```
 
-GitHub側の結果は、自分の検証用非公開リポジトリでPRを作成したあと、次のように現行headを記録して照合します。説明中の番号は実演記録の番号です。
+## 補足
 
-```bash
-gh pr view "$PR_NUMBER" --json headRefOid,baseRefName,state
-gh pr checks "$PR_NUMBER"
-```
-
-`records/exact-head.tsv` は個人用リポジトリで記録した照合値の抜粋です。`headRefOid` とCIが表示した `CHECKED_OUT_SHA` を行ごとに比較できます。
-
-`records/exact-head.tsv` の2件は同じbase `proof/98-main` を持ちます。整形の独立担当は `node --test format.test.mjs`、計数の独立担当は `node --test count.test.mjs` を対象headで実行しました。どちらもOPEN時点でCIと独立判定がそろい、リポジトリ所有者の承認に基づいて同一headを指定して統合しました。
-
-教材をCIで試す場合は、`checks/` の担当ファイルと `*-probe.test.mjs` を同じ位置に置きます。Actionsの `node --test` がテスト用の入口を検出し、単独で実行したNode検査と同じアサーションを評価します。
-
-## 判断の要点
-
-一方の成功を他方へ流用せず、各PRの組ごとに証拠をそろえる。
-
-## 教材ファイル
+2つの作業ツリーに分けたため、整形と計数を別々のPR・別々の検査で判断できる。
 
 :::details checks/count-probe.test.mjs
 
@@ -146,5 +172,3 @@ console.log(JSON.stringify({empty:0,two:2,pass:2}));
 ```
 
 :::
-
-[プレイブック「Autopilot-full」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autopilot-full.md)

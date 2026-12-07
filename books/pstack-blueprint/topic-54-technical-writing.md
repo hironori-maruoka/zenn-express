@@ -2,49 +2,69 @@
 title: "スキル 24 /technical-writing ── 読者の用途に合わせて書く"
 ---
 
-用途を決め、読者に必要な操作、説明、参照を分かる形で配置する。
+## 概要
 
-## 使うとき
-
-文中の冗長さだけを直すなら /unslop。
-
-Claude Codeの入口名は `/pstack:technical-writing` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 24 `/technical-writing` |
+| 何ができるか | 用途を決め、読者に必要な操作、説明、参照を分かる形で配置する。 |
+| 使うとき | 保守担当や利用者が、文章から実際の作業や判断をできるようにするとき。 |
+| 呼び出し方 | `/pstack:technical-writing` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Technical writing は「技術文書を書くこと」。読者が作業を再現できる記述を扱います。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/technical-writing/SKILL.md) |
 
 ## 実演
 
-この実演では、施設一覧の保守担当が、翌日一人で検査を再現できる手順を書く場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　施設一覧の表示確認を引き継ぎ手順にする。
 
-1. /pstack:technical-writing に保守担当向けの手順、見本ファイル、確認する二つの画面寸法を渡す。
-2. 生成文書にファイル比較、順序確認、ブラウザーでの見比べを記載した。
-3. 著者が別環境で画像の比較を行い、相違画素0を確認した。
+**実行する理由**　翌日の担当が著者に聞かなくても、どの画像を比べ、何をもって合格とするか分かるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:technical-writing` 施設一覧の画面を承認済みの見本と比べる手順を残してください。
+>
+> 撮影幅、比較する対象、合格条件、まだ検査していない点を順に書いてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:technical-writing 固定版の technical-writing、unslop、bro の定義をそれぞれ直接読んで使い、公共施設一覧の保守担当が見本どおりの表示を追試できる短い handoff.md を教材に用意してください。まず定型句が混ざる前の文と短くした文を残し、同じ意味を平易に言うbroの例も残します。独立ブラウザー検証を実行済みと仮定せず、検査結果と受付条件を分けてください。
+
+:::
+
+### コマンド実行後の流れ
+
+![引き継ぎ手順に、画面幅と確認結果を残す。見本の条件。780×440と360×660。手順書。目視の手順と検査範囲を記す。著者が実測。同じ寸法で相違画素0。](/images/pstack-blueprint/illustrations/topic-54-technical-writing.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　見本と確認用の画面幅を渡す"] --> S2["2　比較の手順を書き出す"]
+    S2 --> S3["3　著者が後続で同じ画像比較を試す"]
+```
+
+1. **見本と確認用の画面幅を渡す。** /pstack:technical-writing に保守担当向けの手順、見本ファイル、確認する二つの画面寸法を渡す。
+2. **比較の手順を書き出す。** 生成文書にファイル比較、順序確認、ブラウザーでの見比べを記載した。
+3. **著者が後続で同じ画像比較を試す。** 著者が別環境で画像の比較を行い、相違画素0を確認した。
 
 ### 実行結果
 
 当時の手順書には2寸法での目視比較と、実行したファイル検査・未実行のブラウザー検査の区別が入った。その後、著者が画面を撮影し、見本と同じ寸法で相違画素0と確かめた。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-画像比較には Python と Pillow を使います。Chromeで同じ倍率の画面を固定し、見本 reference.html と修正版 new.html を360×660で撮影して、同じ場所に reference-360.png と new-360.png を保存します。780×440でもファイル名を変えて同様に比較します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python pixel-diff.py reference-360.png new-360.png
+```text
+5. 幅 780、高さ 440 で見比べます。余白、枠線、文字の大きさが同じなら合格です。
+6. 幅 360、高さ 660 で見比べます。カードが横にはみ出さなければ合格です。
+new-780 0
+new-360 0
 ```
 
-画像を撮る前に `python -m pip install Pillow` で比較ツールの依存を入れます。ChromeでHTMLを開き、DevToolsのデバイスツールバーを有効にします。`Responsive` を選び、幅と高さを `360×660` にします。デバイスツールバーのメニューでDPRの設定を表示し、`1` にします。ページのズームは100%に戻し、すべて同じChrome・OS・フォントで撮ります。DevToolsのコマンドメニュー（Windowsでは `Ctrl+Shift+P`）から `Capture screenshot` を選び、表示領域だけをPNGとして保存します。`780×440` に設定し直し、同じ手順を繰り返します。
+## 補足
 
-比較は `python pixel-diff.py reference-360.png old-360.png` と `python pixel-diff.py reference-360.png new-360.png`。780の2組も同様です。旧版は差が出ることを確認するための入力、修正版は差が0になるかを調べる入力です。
-
-実演で作った引き継ぎ文書の抜粋は `records/handoff-excerpt.md` です。生成を再度試すなら、`/pstack:technical-writing` に「保守担当向けに、承認済み `reference.html` と `new.html` を検査するhow-toを書いてください。780×440と360×660を撮り、差0を合格にし、コマンドで確認したことと画面を開かないと確認できないことを書き分けてください」と依頼します。当時の生成文書はファイル比較と目視での合格条件までを扱っています。画素数で同等性を見る入口は、この章の追試として追加したものです。
-
-## 判断の要点
-
-説明文の完成は、読者が必要とする操作・入力・判断の三つが書けているかで確かめる。
-
-## 教材ファイル
+`handoff.md` は次の保守担当に比較方法と判断できる範囲を伝える文書。
 
 :::details records/handoff-excerpt.md
 
@@ -111,5 +131,3 @@ print(sum(a != b for a, b in zip(left.getdata(), right.getdata())))
 ```
 
 :::
-
-[機能スキル「/technical-writing」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/technical-writing/SKILL.md)

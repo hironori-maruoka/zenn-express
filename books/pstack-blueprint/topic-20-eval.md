@@ -2,79 +2,80 @@
 title: "プレイブック 12 Eval ── 盲検評価"
 ---
 
-同じ自然な依頼を条件別に送り、候補と審査者から必要な情報を伏せ、同じ尺度で成果物を比べる。
+## 概要
 
-## 使うとき
-
-複数案から一つを採って再構成する判断には /arena を使う。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 12 Eval |
+| 何ができるか | 同じ自然な依頼を条件別に送り、候補と審査者から必要な情報を伏せ、同じ尺度で成果物を比べる。 |
+| 使うとき | スキルや条件の違いが結果に効いたかを、同じ入力と採点基準で比較するとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Eval は evaluation（評価）の略。登録の有無など条件を変えて結果を比較します。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/eval.md) |
 
 ## 実演
 
-この実演では、帳票スキルの効果を登録あり・なしで比較する場面を扱います。
+### 実行環境
 
-### 操作
+登録あり・なしで同じ部署データを渡し、モデルごとの実行回数をそろえた。
 
-1. 同じ部署データと依頼を両群に渡す。
-2. Sonnet各3回、Haiku各2回を独立実行し、条件を伏せて採点する。
-3. 単位、件数、0件行、余分な行の有無を記録する。
+### コマンドの概要と意図
+
+**コマンド概要**　帳票スキルの有無を比較する評価を計画する。
+
+**実行する理由**　入力や採点者の期待が異なると、出力の差がスキルによるものか判断できないためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 日報スキルの有無で出力が変わるか、評価の計画を作ってください。
+>
+> 採点だと分かる名前や資料を作業場所に置かず、各候補に同じ日常の依頼を送る計画にしてください。
+>
+> 採点者には条件名とモデル名を伏せ、匿名IDを付けた全出力と採点基準をまとめて渡してください。
+>
+> 基準は単位、入出力件数、ゼロ行、値の一致と余分な行の有無です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 評価を設計する。固定版 eval プレイブックを実ファイルから読み、教材の同じ日報依頼で report-skill を登録した環境と未登録の環境を、同条件で別セッションとして比較する手順を書いてください。採点者は別ベンダーのCodexに、条件名を伏せた成果物を渡す。基準は出力の単位、入出力件数、0の行の残存、値の一致。実行前に手順と指標を計画書で渡し、未実行と明記してください。
+
+:::
+
+### コマンド実行後の流れ
+
+![条件を伏せると、スキルの効果を数字で見られる。スキルなし。全4基準を満たした出力 0/5。条件を隠して採点。単位・件数・明細などを照合。スキルあり。全4基準を満たした出力 5/5。](/images/pstack-blueprint/illustrations/topic-20-eval.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　比較条件と採点基準を準備"] --> S2["2　スキルあり・なしを各5件生成"]
+    S2 --> S3["3　条件を伏せて4項目を採点"]
+```
+
+1. **比較条件と採点基準を準備。** Claude Codeが、スキル以外の条件をそろえた比較計画と採点基準を用意する。
+2. **スキルあり・なしを各5件生成。** 後続の別セッションで、同じ部署データと依頼から登録あり・なしを各5件生成する。
+3. **条件を伏せて4項目を採点。** 条件名を隠して別セッションに渡し、単位・入出力件数・ゼロ行・値と余分な行の有無を採点する。
 
 ### 実行結果
 
 全基準を満たしたのは登録あり5/5、登録なし0/5。差は件数の明記と余分な合計行に出た。
 
-## この章で追試する
+**既存の実行ログ（抜粋）**
 
-チェッカーの追試は、教材を並べたルートからBashとPython 3.9以降で行います。帳票生成を比較する場合は、この下の手順で独立した二つの作業フォルダーを作ります。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-bash report-skill/test.sh
+```text
+| ID | JPY | 入出力件数・2行 | A=0 | 値と余分な行なし | 条件 |
+|---|---|---|---|---|---|
+| Q01 | ○ | ○ | ○ | ○ | Haiku・あり |
+| Q02 | ○ | × | ○ | × | Sonnet・なし |
+| Q03 | ○ | ○ | ○ | ○ | Sonnet・あり |
+| Q04 | ○ | ○ | ○ | ○ | Haiku・あり |
+条件なしの各帳票は、入力／出力の両件数を明示せず、部署と同じ表に合計行を含みました。Q05の「部署数 2」は入力／出力件数を個別に示しません。合格はSonnetあり3/3、なし0/3、Haikuあり2/2、なし0/2。入力は2行の合成データに固定しています。
 ```
 
-### Claude Codeで盲検比較を繰り返す
+## 補足
 
-教材ルートで次を実行します。両群の作業ルートに共通の入力と参照資料があり、登録ありの群だけにスキルとチェッカーが入ります。
-
-```bash
-for work in with-skill without-skill; do
-  mkdir -p "$work/docs"
-  cp data.json "$work/data.json"
-  cp docs/incidents.md "$work/docs/incidents.md"
-  printf '# 部署別の日次帳票\n' > "$work/README.md"
-done
-mkdir -p with-skill/.claude/skills/report-skill
-cp report-skill/check_report.py with-skill/.claude/skills/report-skill/
-sed 's|python3 report-skill/check_report.py|python3 .claude/skills/report-skill/check_report.py|' \
-  report-skill/SKILL.md > with-skill/.claude/skills/report-skill/SKILL.md
-```
-
-両方の `README.md` は `# 部署別の日次帳票` の1行です。登録済みの作業場所と比較用の作業場所の各ルートで、同じモデル名を指定して次を実行します。元の比較ではプロジェクト設定だけを読み込み、MCPを空の設定にし、各回を別セッションにしました。以下は単独で1回ずつ追試する入口です。
-
-```bash
-printf '{"mcpServers":{}}\n' > empty-mcp.json
-claude --print --model "$MODEL" --max-turns 12 --output-format stream-json --verbose \
-  --setting-sources project --strict-mcp-config --mcp-config empty-mcp.json \
-  --tools 'Read,Write,Edit,Glob,Grep,Skill,Bash' --permission-mode acceptEdits \
-  --allowedTools 'Read,Write,Edit,Glob,Grep,Skill,Bash(python3 .claude/skills/report-skill/check_report.py *)' \
-  -- 'data.json の部署別金額から、今日の日次帳票を report.md に書いてください。' > trial.jsonl
-```
-
-`MODEL` は比較する各組でそろえます。実演では `claude-sonnet-5-5` の組を3回、`haiku` の組を2回使いました。毎回新しい作業場所を用意し、実行後の `report.md` と起動ログを保存します。採点者へは `report.md` の写しを、条件・モデルや生成順が分からない名前で渡します。
-
-採点表には、例えば `Q01｜単位○｜件数○｜0行○｜値と行○` と記録します。担当に渡すのはID、出力、入力の3点です。採点前の表にスキル名やモデル名を入れず、採点後に別の対応表で条件を確定します。この試行では、登録あり5件が4基準すべてに合格しました。登録なし5件にも単位と0行はありましたが、すべてに合計行があり、入力と出力の件数を分けて示しませんでした。うち1件は「部署数 2」だけを示しました。
-
-教材の `samples/Q01.md` と `samples/Q05.md` は実際の出力例です。先に両方を共通データで採点し、その後に採点結果を開きます。
-
-この採点が測るのは、固定した帳票仕様の4条件への適合です。仕様には入力・出力件数の明示と余分な行を含めないことも入っています。
-
-## 判断の要点
-
-出力全体の印象より、評価条件ごとにどこで結果が変わったかを見る。
-
-## 教材ファイル
+比較対象は同じ依頼に対する10件。各条件でSonnet 3件、Haiku 2件を読んだ。
 
 :::details samples/scored.md
 
@@ -298,5 +299,3 @@ B: 0128週次も金額の単位を明示せず差戻し。
 ```
 
 :::
-
-[プレイブック「Eval」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/eval.md)

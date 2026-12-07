@@ -2,45 +2,82 @@
 title: "プレイブック 18 Autonomous run ── 自律実行"
 ---
 
-検査できる終了条件を決めてから、一単位ずつ実行し、時刻と結果を記録する。
+## 概要
 
-## 使うとき
-
-人が停止を求めたときは Pause safely に切り替える。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 18 Autonomous run |
+| 何ができるか | 検査できる終了条件を決めてから、一単位ずつ実行し、時刻と結果を記録する。 |
+| 使うとき | 長い作業を繰り返し実行し、人が立ち会えなくても合格条件や停止条件を守りたいとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Autonomous run は「自律的な実行」。確認できる単位を、停止条件まで進める名称です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autonomous-run.md) |
 
 ## 実演
 
-この実演では、CSVのaを完了済みにして、残る単位を自動で進める場面を扱います。
+### 実行環境
 
-### 操作
+自動反復はローカルタイマーとCodexに置き換えて検証。
 
-1. ローカルタイマーで新しいCodexセッションを起動する。
-2. 各回で status から先頭の未完了単位を選ばせ、選択が妥当なときだけ実行する。
-3. 全件完了を停止条件として確認する。
+### コマンドの概要と意図
+
+**コマンド概要**　CSVの整理を検査しながら自動で回す準備をする。
+
+**実行する理由**　途中のフラグだけで完了と見なさず、各出力に合格の証拠がそろった時点で終了するためです。
+
+終了条件と反復手段が決まっている自律実行では、Autonomous runを選べます。固定版はCursor組み込みの `/loop` で各回を起動します。Claude Codeにも対話セッション内で依頼を繰り返す `/loop` があります。この教材ではPythonのタイマーから毎回Codexを起動しました。 [Claude Codeの反復機能](https://code.claude.com/docs/en/scheduled-tasks)
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` CSVのa・b・cを1件ずつ処理するため、Autonomous run の反復条件を整理してください。
+>
+> 各回は未完了を一つだけ検査し、3件の検査票がすべて合格したら終了とします。
+>
+> 起動方法と各回で送る依頼文を示し、ここでは反復をまだ開始しないでください。
+
+Claude Codeで終了条件を確認した後、同じセッションの `/loop` に「未完了のCSVを1件ずつ検査し、3件すべてが合格したら反復を終了してください」と渡します。
+
+初回に渡した入力には `/pstack:figure-it-out` が含まれます。この対話で確認できたのは、自律実行と停止の定義を読み、検査単位を設計したところまでです。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:figure-it-out 既存の単発操作ではデータ整理中に安全に止まれない。固定版 figure-it-out、autonomous-run、pause-safely、sequence-verifiable-units、guard-the-context-window、never-block-on-the-human を参照し、教材のCSV3件を検査可能な単位に分割する実行と停止の手順を設計してください。まずaだけを検証して、操作者の停止指示に備える地点を示してください。作業履歴と証拠は .planning/ に、出力は out/ に。新しいセッションが再開できるファイルを作ってください。弱い結果は未実施と明記。
+
+:::
+
+### コマンド実行後の流れ
+
+以下は当時の実演と、その後に別途行った検査の記録です。
+
+![ローカルで次の1件を選び、残りゼロで止める。開始。aは検査済み。b・cが残る。1回目　bを選び、検査。Codexがbを返し、Pythonが処理を起動。bが合格。2回目　cを選び、検査。同じ手順でcを選び、処理を起動。cが合格。3回目　STOP。全件合格したためCodexがSTOPを返す。](/images/pstack-blueprint/illustrations/topic-26-autonomous-run.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　Claude Codeが検査単位を設計"] --> S2["2　著者がCodexの反復を起動"]
+    S2 --> S3["3　残りを1件ずつ検査し全件完了で停止"]
+```
+
+1. **Claude Codeが検査単位を設計。** Claude Codeが停止条件と検査単位を設計する。この対話は実行承認待ちで止まる。
+2. **著者がCodexの反復を起動。** 著者が別に `codex_loop.py` を起動する。各回のCodexは次の未完了単位を返す。
+3. **残りを1件ずつ検査し全件完了で停止。** Pythonが選択を検査してCSVの処理を起動し、全件完了の `STOP` で止まる。
 
 ### 実行結果
 
-Codexは b→c→STOP と選び、b、cが順にdoneになった。
+著者がaを検査済みにしてから、ローカルのCodexとPythonで反復を開始しました。Codexは `b → c → STOP` の順に選び、残っていたbとcが順に合格したところで止まりました。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-Python 3とサインイン済みのCodex CLIを使います。スクリプトを教材ルートに保存し、aが完了した状態から起動します。作業用ディレクトリ以外で実行する必要はありません。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-python codex_loop.py
+```text
+{"tick": 1, "decision": "b", "after": ["b\tdone", "c\tpending"]}
+{"tick": 2, "decision": "c", "after": ["b\tdone", "c\tdone"]}
+{"tick": 3, "decision": "STOP", "after": ["b\tdone", "c\tdone"]}
 ```
 
-## 判断の要点
+## 補足
 
-ローカルタイマーとCodexによる代替実演。Cursor固有の /loop の設定・維持は別の検査になる。
-
-## 教材ファイル
+`a`・`b`・`c` はそれぞれ個別の入力CSV。`done` は出力と検査票がそろった状態。
 
 :::details data/a.csv
 
@@ -360,5 +397,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[プレイブック「Autonomous run」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/autonomous-run.md)

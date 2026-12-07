@@ -6,6 +6,10 @@ title: "分担と引き渡し ── 並行PR・中断・再開"
 
 複数のPRを任せるときは、最初に**誰が変更を書き、誰が実物を確かめ、誰がマージを決めるか**を定めます。次に、確認した時点のコミットと、これから引き取るコミットがどう対応するかを照合します。この章では、pstackがそれをどう分担し、途中で止めても再開できる形にするかを見ます。 [公式の検証・出荷ガイド](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/06-verify-and-ship.md) · [長時間作業のガイド](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/guide/07-overnight.md)
 
+![分担から引き渡しまで、証拠がつながる。作業を分ける。依存関係と担当を決める。PRを検証。現行headとCIを照合。引き取れる証拠。停止点や次の作業も残す。](/images/pstack-blueprint/illustrations/delegation-and-handoff.png)
+
+章の内容をもとにした説明図。
+
 ## 誰が方針を決め、何を誰に渡すか
 
 ```mermaid

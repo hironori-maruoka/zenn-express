@@ -2,41 +2,74 @@
 title: "プレイブック 04 Feature ── 機能追加"
 ---
 
-目的に合う境界とデータの形を選び、実装担当に渡し、主担当が利用者の操作で検証する。
+## 概要
 
-## 使うとき
-
-方向が決まっていないときは Prototype で探索を先に行う。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 04 Feature |
+| 何ができるか | 目的に合う境界とデータの形を選び、実装担当に渡し、主担当が利用者の操作で検証する。 |
+| 使うとき | 利用者に新しい操作や結果を提供する機能を、検査条件まで定めて実装するとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Feature は製品に加える「機能」。ここでは新しい予約の振る舞いが対象です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/feature.md) |
 
 ## 実演
 
-この実演では、初めて使う人がCedarの09:30を予約できる機能を作る場面を扱います。
+### 実行環境
 
-### 操作
+Chromeで教材の会議室画面を操作し、教材用の非公開PRでCIを確認。
 
-1. 満室は選べず確定は1件と合格条件を定める。
-2. 採用案の実装をChromeで選択、取消、再選択、確定の順に操作する。
-3. 予約枠データを同梱した教材PRの現行headで検査する。
+### コマンドの概要と意図
+
+**コマンド概要**　採用した会議室予約の試作を本実装にする。
+
+**実行する理由**　画面案が決まった後、選択から確定までの条件を実際の操作で合否判定できるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 試作Aを基に、会議室予約を production/ に実装してください。
+>
+> 09:30のCedarを選び、Escで取消、再選択、確定までをブラウザーで確認してください。
+>
+> 満室を選べず、同じ枠を二度確定できないことも見てください。試作は残し、PRは保留してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 教材の操作者です。独立採点はA 8/8、B 6/8、C 6/8でした。Aをベース、Bから取り込むのは確認画面にEscで戻れると明示する案内だけです。固定版 feature プレイブック、architect、model-the-domain を実際に参照し、アーキテクチャは状態を一か所に持つ設計を採用し、production/ のみに別の本実装を読み取り・書き込みの担当に委任してください。試作3案は変更せず、クリックは主担当と別のブラウザー試験で確認するまで未実施にしてください。承認のないPRや外部書き込みをしないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![Cedarの枠を選んで、戻って、確定する。枠を選択。Cedarの09:30。確認を取消。一覧へ戻って選び直す。確定。予約1件。同じ枠は選択不可。](/images/pstack-blueprint/illustrations/topic-12-feature.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　採用案を予約画面に実装"] --> S2["2　著者が選択・取消・確定を操作"]
+    S2 --> S3["3　修正後のPRでCIを確認"]
+```
+
+1. **採用案を予約画面に実装。** Claude Codeが、満室を選択できず、同じ枠を二度確定できない設計で採用案を実装する。対話中はChromeを開けず、ブラウザー検査は未実施。
+2. **著者が選択・取消・確定を操作。** 著者が後続のChrome検査で選択、取消、再選択、確定を実際に操作する。
+3. **修正後のPRでCIを確認。** 教材PRでは予約枠データを同梱し直し、修正後のheadでCIを確認する。
 
 ### 実行結果
 
-予約は1件で再選択不可。PR #5は初回に予約枠データ不足で失敗し、head 2cb0a3b では合格した。
+Cedarの選択・取消・再選択・確定を続けて操作すると、予約が1件でき、確定した同じ枠は選び直せませんでした。PR #5は初回に予約枠データ不足で失敗し、head 2cb0a3b では合格した。
 
 ![確定後に予約が1件見える画面](/images/pstack-blueprint/ch91/booked.png)
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-同じフォルダーに保存した production/index.html をChromeで開きます。09:00のCedarが選択できず、09:30のCedarは確認画面へ進めることを確かめます。一度取り消してから選び直し、確定後の予約件数と同じ枠の選択状態を見ます。
+```text
+{"fullDisabled": true, "escapeCancels": true, "focusRestored": true, "bookingCount": 1, "bookedSlotDisabled": true}
+```
 
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
+## 補足
 
-## 判断の要点
-
-使う人が触る入り口と、別環境で実行するために必要なデータの両方を確かめる。
-
-## 教材ファイル
+Cedar は教材の会議室名。予約枠の状態は空き・満室・予約済みを区別する。
 
 :::details production/index.html
 
@@ -268,5 +301,3 @@ if (typeof module !== 'undefined') module.exports = { initialState, findSlot, my
 ```
 
 :::
-
-[プレイブック「Feature」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/feature.md)

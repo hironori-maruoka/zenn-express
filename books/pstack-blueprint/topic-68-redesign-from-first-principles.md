@@ -2,56 +2,77 @@
 title: "原則 03 redesign-from-first-principles ── 前提から構造を組み立て直す"
 ---
 
-新しい制約が最初からあった場合のモデルを描き、追加の分岐で延命する案と比較する。
+## 概要
 
-## 使うとき
-
-外部契約や移行手順は監査可能な単位で残す。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 03 redesign-from-first-principles |
+| 何ができるか | 新しい制約が最初からあった場合のモデルを描き、追加の分岐で延命する案と比較する。 |
+| 使うとき | 追加分岐や補修が重なり、守りたい制約から設計を組み立て直したいとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | First principles は「根本の前提・原理」。Redesign はそこに立ち戻って設計し直すことです。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-redesign-from-first-principles/SKILL.md) |
 
 ## 実演
 
-この実演では、配送用のAPIに分岐を積む前に、必要な状態とイベントから組み直す場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　配送の内部APIを状態とイベントから見直す。
 
-1. 取消済みを終端にする要件を確認し、必要な状態遷移を列挙する。
-2. イベント検査と遷移処理を分け、呼び出し元を移す。
-3. 旧・新CLIの流れを同じイベント列で確かめる。
+**実行する理由**　既存の分岐に条件を追加し続ける前に、配送の状態を一貫して扱える構造へ移すためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 配送の内部APIを、新しい状態とイベントに合わせて見直したいです。
+>
+> 承認済みの移行計画に沿って呼び出しを切り替えてください。
+>
+> 取消後に配達できない契約を同じテストで確認してください。
+
+:::details 実演で使った入力（当時の記録）
+
+最初の実装セッションはターン上限に達しました。2つ目の入力は、移行後の状態を点検した対話です。
+
+**入力 1**
+
+> /pstack:poteto-mode 教材操作者として作成済み PLAN.md の実行を承認します。固定版 refactoring プレイブックと redesign-from-first-principles、outcome-oriented-execution、type-system-discipline、migrate-callers-then-delete-legacy-apis を読み、現在の振る舞いを先にテストで固定してから内部APIを移し、旧呼出し元が残らず、同じ公開インターフェイスの検査が通るところまで進めてください。この段階では仕様を増やさないでください。
+
+**入力 2**
+
+> /pstack:poteto-mode 配送の内部移行の続きです。refactoring と migrate-callers-then-delete-legacy-apis の実ファイルを確認し、現在の作業ファイルを点検して、移行前の呼び出しと同じ結果かをテストしてください。実装済み・未実装と、型の検査を実際にできたかを証拠で分けて報告してください。仕様変更はしない。
+
+:::
+
+### コマンド実行後の流れ
+
+![取消を終端と決め、配達の構造を組み直す。守る前提。取消のあとは配達しない。新しい構造。入力受付と状態遷移を分ける。移行後に点検。両CLIでcancelled、9件合格。](/images/pstack-blueprint/illustrations/topic-68-redesign-from-first-principles.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　初回：取消で終わる状態遷移を設計"] --> S2["2　受付と遷移を分けて移行、対話は上限で停止"]
+    S2 --> S3["3　別の対話：移行後の旧・新CLIを照合"]
+```
+
+1. **初回の対話で取消を終端として設計する。** 承認済みの移行計画から、取消後は完了イベントを受けても配達済みにならない状態遷移を整理しました。
+2. **受付と遷移を分けた時点で、対話は上限に達する。** 入力を検査する処理と配送状態を変える処理を分け、新しいAPIを `run.mjs` から使うところまで差分が残りました。
+3. **別の対話で残った差分を点検する。** 移行後のコードを開き、旧・新CLIに `cancel complete` を渡しました。違う内部構造で同じ `cancelled` が返ることを確認しました。
 
 ### 実行結果
 
 cancel complete の結果は両版でcancelled。特性化・移行の9件が通った。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node .baseline-check/run.mjs cancel complete
-node run.mjs cancel complete
-node --test test/characterization.test.mjs test/step.test.mjs
+```text
+cancelled
+ℹ pass 9
 ```
 
-旧版に個別の条件を足す案だと、配達後、取消後、未知イベントで同じ境界条件を見落としやすくなります。比較した新案では、未知イベントはCLIの入口で除き、遷移側は現在の状態と既知イベントだけで決めます。取消済みの各イベントを一つの終端規則で扱えるため、この構造を採りました。旧版との同等性は、上の実際のCLIと特性化テストで確認します。
+## 補足
 
-両版に同じ特性化テストを当てます。
-
-```bash
-mkdir -p .baseline-check/test
-cp test/characterization.test.mjs .baseline-check/test/
-node --test .baseline-check/test/characterization.test.mjs
-node --test test/characterization.test.mjs
-```
-
-章から抽出した教材での確認結果は、旧版5件合格、新版5件合格です。`new URL("../run.mjs", import.meta.url)` で、テストファイルの一つ上にあるCLIの絶対パスを指定します。コピー側は `.baseline-check/run.mjs`、元のファイルは作業ルートの `run.mjs` を起動しました。両方とも引数がない場合に出力なし、`bogus` では `ready`、`cancel complete` では `cancelled` です。
-
-## 判断の要点
-
-既存の構造から出発する場合も、外との約束をまず固定して何を変更してよいか決める。
-
-## 教材ファイル
+取消済みを終端状態とし、受け取った完了イベントで配達済みへ戻らない構造を保った。
 
 :::details step.mjs
 
@@ -263,5 +284,3 @@ test("unknown input is dropped at the boundary, never reaching step", () => {
 ```
 
 :::
-
-[原則「redesign-from-first-principles」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-redesign-from-first-principles/SKILL.md)

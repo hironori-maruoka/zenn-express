@@ -12,6 +12,10 @@ title: "100. 操作画面からWebhookでCodexを起動する"
 
 Featureでは、ボタンを1回押すと処理が1回起動し、同じ範囲の集計結果が画面に出ることを合格条件としました。固定版の `/make-bot-ui` に沿って、ページ用サーバーとWebhookの受信口を分けました。`/show-me-your-work` に沿って、同じイベントIDに送信とCodexの結果を結び付けました。
 
+![ローカルの代替実演で、集計の起動と結果を追う。画面操作。集計の日付を指定。WebhookからCodexを起動。WebhookとCodexのログに同じイベントIDを記録。結果と証拠。日別合計200・50・300と同じイベントIDを画面に表示。](/images/pstack-blueprint/illustrations/demo-100.png)
+
+本文の実演記録をもとにした説明図。
+
 ## ブラウザーからローカル集計する
 
 Claude Codeで `/make-bot-ui` と Boundary Discipline の定義を確認し、教材用の画面、HTTPサーバー、入力検査を作りました。サーバーをループバックで起動し、著者がChromeで「集計」をクリックしました。日付2件を送った1回のPOSTにブラウザー側のAuthorizationヘッダーはなく、画面が日別合計を表示することを確認しました。別のHTTP検査で正常系と異常系も確認しました。

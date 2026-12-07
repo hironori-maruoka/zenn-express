@@ -2,45 +2,76 @@
 title: "原則 13 type-system-discipline ── 型で扱う状態と操作を限定する"
 ---
 
-状態や操作の違いを型に表し、あり得ない値が通らないことを検査する。
+## 概要
 
-## 使うとき
-
-実行時に外部入力を読む境界の検査は引き続き必要。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 13 type-system-discipline |
+| 何ができるか | 状態や操作の違いを型に表し、あり得ない値が通らないことを検査する。 |
+| 使うとき | 境界の生データを、内部で安全に扱える型やイベントに絞るとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Type System Discipline は「型システムの規律」。不正な値を内部に持ち込まない設計を指します。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-type-system-discipline/SKILL.md) |
 
 ## 実演
 
-この実演では、配送の状態遷移で未知のイベントをどこまで渡すか型で決める場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　配送イベントを入口で検査し、内部で扱える操作を型で限定する。
 
-1. parseEventで生の入力を検証する。
-2. 状態とイベントの型を閉じ、内部遷移へ既知の型だけを渡す。
-3. 別ファイルから step に teleport を渡してコンパイラの反応を見る。
+**実行する理由**　実行時に外部から来る文字列と、コードが内部関数に渡す引数で、未知のイベントを防ぐ方法が異なるためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 配送ジョブが未知のイベントを扱わないようにしたいです。
+>
+> 外から来た文字列は入口で検査する設計にしてください。
+>
+> さらに、内部関数に無効なイベントを直接渡すコードを型検査で拒否できるか確認してください。
+
+:::details 実演で使った入力（当時の記録）
+
+最初の実装セッションはターン上限に達しました。2つ目の入力は、移行後の状態を点検した対話です。
+
+**入力 1**
+
+> /pstack:poteto-mode 教材操作者として作成済み PLAN.md の実行を承認します。固定版 refactoring プレイブックと redesign-from-first-principles、outcome-oriented-execution、type-system-discipline、migrate-callers-then-delete-legacy-apis を読み、現在の振る舞いを先にテストで固定してから内部APIを移し、旧呼出し元が残らず、同じ公開インターフェイスの検査が通るところまで進めてください。この段階では仕様を増やさないでください。
+
+**入力 2**
+
+> /pstack:poteto-mode 配送の内部移行の続きです。refactoring と migrate-callers-then-delete-legacy-apis の実ファイルを確認し、現在の作業ファイルを点検して、移行前の呼び出しと同じ結果かをテストしてください。実装済み・未実装と、型の検査を実際にできたかを証拠で分けて報告してください。仕様変更はしない。
+
+:::
+
+### コマンド実行後の流れ
+
+![生の入力の判定と、内部関数の型検査を分ける。実行時の入口。外から文字列が届く。受付のparseEventで内容を検査。許された操作をイベント型へ。別に行った静的型検査。内部関数にteleportを直接渡す。イベント型の外なのでTS2345。](/images/pstack-blueprint/illustrations/topic-78-type-system-discipline.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　初回：受付で生の入力をイベント型へ変換"] --> S2["2　別の対話：型検査は承認待ち"]
+    S2 --> S3["3　後続で正常例と無効な直接呼び出しを比較"]
+```
+
+1. **初回の移行で、生の入力を受付でイベント型に変換する。** 許可されたイベントだけが配送処理に渡る形へ変更しました。実装の対話はターン上限に達しました。
+2. **別の対話で移行後のコードを点検する。** `/pstack:poteto-mode` で作業ファイルを確認しました。この対話で型検査の実行は承認待ちでした。
+3. **後続で正常例と無効な直接呼び出しを比較。** 後続の教材検査で基準コードと無効な `teleport` を別々に型検査する。
 
 ### 実行結果
 
-TypeScriptの厳密検査は基準ケースで通り、意図した型違反ではTS2345が返った。
+後続の静的型検査では、基準コードは合格し、内部関数に `teleport` を直接渡すと `TS2345` が返りました。この抜粋で示すのは静的型検査の結果です。外部入力を扱う `parseEvent` の実行時判定は別の確認項目です。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-閉じた状態とイベントを確認してから、誤った値の検査は下記の追加ファイルを保存し、tsc が TS2345 を返すことを見ます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-npx --yes --package typescript@5.9.3 -- tsc --strict --allowJs --checkJs --noEmit invalid-event.mts
+```text
+invalid-event.mts(2,15): error TS2345: Argument of type '"teleport"' is not assignable to parameter of type 'Event'.
 ```
 
-負例だけでなく基準版も確認します。`npx --yes --package typescript@5.9.3 -- tsc --strict --allowJs --checkJs --noEmit step.mjs` は終了コード0。`invalid-event.mts` を入口にすると、同じコンパイラが `teleport` を型の範囲外として拒否します。
+## 補足
 
-## 判断の要点
-
-型の約束と実行時の入力検査は互いを補う。未知の生入力は型注釈だけでは除けない。
-
-## 教材ファイル
+`parseEvent` は文字列が許されたイベントかを判定する入口。`teleport` は教材の無効イベント。
 
 :::details step.mjs
 
@@ -259,5 +290,3 @@ step("ready", "teleport");
 ```
 
 :::
-
-[原則「type-system-discipline」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-type-system-discipline/SKILL.md)

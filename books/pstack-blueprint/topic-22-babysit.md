@@ -2,73 +2,95 @@
 title: "プレイブック 14 Babysit ── PRを見守る"
 ---
 
-モードを宣言し、CIとレビューを見て、修正したら対象の新しいSHAを確認する。
+## 概要
 
-## 使うとき
-
-マージ命令は別に必要で、出荷は Shipping の承認条件に従う。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 14 Babysit |
+| 何ができるか | 開いているPRに付き添い、競合・レビュー・CIを確認する。差分に起因する失敗を直したら、同じPRの最新コミットを再確認する。 |
+| 使うとき | 作成済みのPRの状態、CI、レビューを継続して確認するとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Babysit は「付き添って見守る」。この手順ではCIやレビューの変化を追います。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/babysit.md) |
 
 ## 実演
 
-この実演では、同じ整形PRで、古い失敗と修正後の合格を追う場面を扱います。
+### 実行環境
 
-### 操作
+教材用の非公開GitHubリポジトリ。pstack同梱の監視器をBunで起動。
 
-1. driveを宣言し固定版の watch-pr --pr 1 を起動する。
-2. 失敗原因の整形処理だけを直して同じブランチへpushする。
-3. 新headで監視し、判定が変わるかを見る。
+### コマンドの概要と意図
+
+**コマンド概要**　整形PRを継続監視し、今回の差分が原因のCI失敗を解消する。
+
+**実行する理由**　失敗の原因を実際の差分と照合し、修正後の最新コミットがレビューできる状態か判断するためです。
+
+この例と当時の実演では `drive` を使います。現在の状態を一度だけ確認したい場合は `check` を選べます。GitHubでは同梱の監視ツールを `--status-only` で呼ぶモードです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 整形PR #1 を drive モードで監視し、最新コミットのCIを確認してください。
+>
+> 今回の整形差分が原因の失敗だけを直してください。検査が通れば同じブランチにpushして構いません。
+>
+> 他の失敗や競合は報告し、レビューへの返信とマージは保留してください。
+
+### 実演で確認できた端末操作
+
+端末でpstack同梱の監視ツール `watch-pr` を使い、`drive` で整形PR（#1）を監視しました。起動行の全文は記録から確認できません。固定版ではBunから起動します。 [同梱の起動ファイル](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/scripts/watch-pr/watch-pr)
+
+### コマンド実行後の流れ
+
+この実演の対象は、名前の前後の空白を取る変更の **PR #1** です。PR番号は同じまま、修正をpushするとPRの最新コミット（head）が変わります。Babysitの `drive` では、そのPRの状態を見て、止まった理由に対応し、新しいheadで判定を取り直します。
+
+![Babysitは、同じPRの状態を追い直す。PR #1を監視。81ce7d4 · CI失敗。BLOCKERで監視を停止。差分を直してpush。人が前後の空白だけ除去。同じPRのheadが更新。もう一度監視。8a8d1be · CI合格。READY、PRはOPEN。](/images/pstack-blueprint/illustrations/topic-22-babysit.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　監視ツール：整形PR #1 を照会"] --> S2["2　旧headのCI失敗を読む"]
+    S2 --> S3["3　監視ツール：BLOCKERを返して終了"]
+    S3 --> S4["4　実演の操作側：整形だけを直してpush"]
+    S4 --> S5["5　同じPRを監視し直す：新headのCI合格"]
+    S5 --> S6["6　監視ツール：CI合格を確認しREADY"]
+    classDef blocked fill:#f8dede,stroke:#993b45,color:#42191e
+    classDef ready fill:#dcf4e8,stroke:#287052,color:#163728
+    class S3 blocked
+    class S6 ready
+```
+
+1. **監視する対象を決める。** `drive` でPR #1を監視します。追う対象は一つのPRです。
+2. **失敗を旧headに結び付ける。** 監視ツールは、旧head `81ce7d4` のGitHub Actionsジョブ `practice` が失敗していたことを読みました。同じheadのローカル教材ではNode.jsのテストが2件中1件失敗し、期待値は `'room  A'`、実際は `'  room  A  '` でした。前後の空白が残ったことが失敗の原因です。
+3. **監視ツールが手を止める。** `watch-pr` は `BLOCKER / failing-checks` と終了コード4を返して、その回の監視を終えました。ここで失敗を見つけて伝えるのは監視ツールの仕事です。
+4. **PRの差分を直す。** 実演の操作側で、名前の前後の空白だけを取る修正を、同じPRのブランチにpushしました。名前の途中に並ぶ空白は残します。
+5. **新headの検査結果を取り直す。** 同じPR #1に対して監視を再開しました。新head `8a8d1be` のGitHub Actionsジョブ `practice` は成功と記録されていました。同じheadのローカル教材でもNode.jsのテストが2件とも合格しました。
+6. **引き渡せる状態を確認する。** 監視ツールは、競合なし、未解決のスレッドなし、CI合格を確認して `READY` と終了コード0を返しました。この時点でPRは `OPEN` です。マージの判断はここで操作者に戻ります。
 
 ### 実行結果
 
-81ce7d4 で BLOCKER / failing-checks、8a8d1be で READY。
+| PR #1のhead | GitHub Actionsのpracticeジョブ | 同じheadのローカルテスト | 監視ツールの判定 |
+| --- | --- | --- | --- |
+| 修正前 `81ce7d4` | run `46661186456`、失敗 | 2件中1件失敗 | `BLOCKER / failing-checks`、終了コード4 |
+| 修正後 `8a8d1be` | run `46661839672`、成功 | 2件とも合格 | `READY`、終了コード0。PRは `OPEN` |
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-以下は整形・計数を個別に確かめるローカル検査です。PRを試す場合は自分の検証用リポジトリでブランチを分け、CIログには git rev-parse HEAD の結果を記録します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-node checks/format-probe.mjs
-node checks/count-probe.mjs
+```text
+{"kind": "BLOCKER", "terminal": true, "exitCode": 4}
+{"kind": "READY", "terminal": true, "exitCode": 0}
 ```
 
-GitHub側の結果は、自分の検証用非公開リポジトリでPRを作成したあと、次のように現行headを記録して照合します。説明中の番号は実演記録の番号です。
+## 補足
 
-```bash
-gh pr view "$PR_NUMBER" --json headRefOid,baseRefName,state
-bun "$PSTACK_PLUGIN_DIR/skills/poteto-mode/scripts/watch-pr/watch-pr" \
-  --owner "$OWNER" --repo "$REPO" --pr "$PR_NUMBER" --status-only
-```
-
-BunとGitHub CLIが必要です。`gh auth status` で教材リポジトリを見られることを確認します。`PSTACK_PLUGIN_DIR` は固定版配布物の `harness/pstack/claude-code`、`OWNER` と `REPO` は自分のリポジトリの所有者名と名前です。watch-prのパスは上のコマンドのとおりで、`bun "$PSTACK_PLUGIN_DIR/skills/poteto-mode/scripts/watch-pr/watch-pr" --help` で起動を確かめます。
-
-最初の失敗から変化を監視する場合は、同じPRで `--status-only` を外して起動し、CIが落ちたheadを記録します。別の端末で失敗した整形だけを直してpushし、再度 `gh pr view "$PR_NUMBER" --json headRefOid` で返る新headとwatch-prの判定を照合します。教材PRのdriveはこの順でした。
-
-同じテストを旧版と修正版に当てます。最初は意図した失敗で終了コード1、次は合格で0です。変更は `return String(name);` に `.trim()` を足した1行で、内側の二つの空白は保持します。
-
-```bash
-node --test before/format.test.mjs before/foundation.test.mjs
-node --test after/format.test.mjs after/foundation.test.mjs
-```
-
-PRで追試する場合は、`before/` の3ファイルを作業ルートへ置いてCIを落とし、同じPRで `format.mjs` だけ `after/` 版に差し替えます。`records/checks.txt` に各head、失敗した出力、監視結果を載せています。
-
-CI用には教材のコピー先とは別に、検証用リポジトリの新しい作業場所を使います。赤を作る最初のコミットのテストファイルは `before/` から写した `format.test.mjs` と `foundation.test.mjs` の2つです。`before/` ・ `after/` のディレクトリそのものはCI用の場所に置きません。
-
-## 判断の要点
-
-READYは統合可能性の判定。マージは所有者の承認を得た別操作として扱う。
-
-## 教材ファイル
+`watch-pr` はpstackに同梱されたPR監視ツールです。`BLOCKER` は作業を妨げる条件を発見した状態、`READY` は監視ツールが確認する条件がそろった状態です。
 
 :::details records/checks.txt
 
 ```text:records/checks.txt
 run 46661186456
 CHECKED_OUT_SHA=81ce7d44ca43c687b9ea9fef880810115b938232
+local tests on the same head:
 test: format trims the outside while preserving internal whitespace
 + '  room  A  '
 - 'room  A'
@@ -76,7 +98,7 @@ tests 2, failed 1; watch-pr: BLOCKER / failing-checks
 
 run 46661839672
 CHECKED_OUT_SHA=8a8d1be89dff6cf4e8b3908860eb9b1f3d456732
-tests 2, failed 0; watch-pr: READY
+local tests on the same head: tests 2, failed 0; watch-pr: READY
 ```
 
 :::
@@ -217,5 +239,3 @@ console.log(JSON.stringify({empty:0,two:2,pass:2}));
 ```
 
 :::
-
-[プレイブック「Babysit」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/babysit.md)

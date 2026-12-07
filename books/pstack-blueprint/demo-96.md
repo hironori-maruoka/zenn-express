@@ -10,6 +10,10 @@ title: "96. 帳票の失敗を、次回から防げるスキルと検査に変�
 | 機能スキル | [/teach](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-40-teach)、[/automate-me](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-61-automate-me)、[/correct](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-63-correct)、[/how](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-38-how)、[/why](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-39-why)（/teachで再使用） |
 | 原則 | [build-the-lever](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-75-build-the-lever)、[encode-lessons-in-structure](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-89-encode-lessons-in-structure) |
 
+![帳票の失敗を、再利用できるスキルと検査にする。失敗例。模擬帳票の単位が抜ける。スキルと検査。単位やゼロ件行などを条件にする。出力を比較。全基準を満たすのは登録あり5/5、なし0/5。](/images/pstack-blueprint/illustrations/demo-96.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 失敗を検査に写す
 
 教材の履歴には、日次と週次の帳票で金額の単位を明示しなかった記録が1件ずつあります。入力には単位と、金額0を含む2行があります。Authoring a skill に沿って、Claude Codeの通常のファイル作成で `report-skill/SKILL.md` を作り、「単位は入力から写す」「0の部署も省かない」「入力・出力件数を明示する」を確かめるチェッカーを添えました。

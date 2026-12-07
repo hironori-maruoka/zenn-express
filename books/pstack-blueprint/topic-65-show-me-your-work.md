@@ -2,54 +2,69 @@
 title: "スキル 35 /show-me-your-work ── 判断と証拠を追えるようにする"
 ---
 
-一つの判断につき根拠、理由、結果を記録し、独立した立場で実行ログと照合する。
+## 概要
 
-## 使うとき
-
-読みやすい引き継ぎの要約は /ketchup が補う。
-
-Claude Codeの入口名は `/pstack:show-me-your-work` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 35 `/show-me-your-work` |
+| 何ができるか | 一つの判断につき根拠、理由、結果を記録し、独立した立場で実行ログと照合する。 |
+| 使うとき | 長い作業を振り返る人が、判断と理由を出力や実行記録で確かめられるようにするとき。 |
+| 呼び出し方 | `/pstack:show-me-your-work` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Show me your work は「どう進めたかを見せて」。あとから判断をたどる記録を残す名前です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/show-me-your-work/SKILL.md) |
 
 ## 実演
 
-この実演では、CSV整理の判断と進捗を、あとで検証できる記録にする場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　CSV整理の判断と検査結果を記録する。
 
-1. /pstack:show-me-your-work で各判断の操作と参照先をTSVに残す。
-2. 別のCodexに元のCLI実行と検査票を照合させる。
-3. 時刻や判断のずれを履歴を残して追記する。
+**実行する理由**　途中から確認する人が、進捗報告だけでなく、各単位の判断を実物と照合できるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:show-me-your-work` CSV整理を再開します。bとcを一つずつ検査してください。
+>
+> 各件について、何を実行して合否を判断したか、根拠ファイルと一緒に残してください。
+
+実演で記録された呼び出しは `/pstack:poteto-mode` です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 教材の停止点の次から再開します。操作者として再開を承認し、STOPを退避しました。固定版 session-pickup、autonomous-run、sequence-verifiable-units、recall、ketchup、show-me-your-work を読んで、記録と現物からaが完了済み・b/cが未完了であることを確認してください。各単位の検証に python3 -I scripts/cleanup.py を実際に使い、bを検証し、次の反復でcを検証してください。データ原本は編集しないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![検査の時刻を、証拠と結び付けて訂正する。判断のTSV。bの検査時刻を記録。検査票と照合。12:12:33Zとハッシュを確認。訂正を追加。元の行を保ったまま追記。](/images/pstack-blueprint/illustrations/topic-65-show-me-your-work.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　判断と検査の参照先をTSVに残す"] --> S2["2　別のCodexが元ログと照合"]
+    S2 --> S3["3　元の記録を保ち時刻の訂正を追加"]
+```
+
+1. **判断と検査の参照先をTSVに残す。** `/pstack:poteto-mode` の再開依頼で `show-me-your-work` の定義を読み、作業判断と参照先をTSVに記録する。
+2. **別のCodexが元ログと照合。** 別のCodexで元の実行ログと検査票を照合する。
+3. **元の記録を保ち時刻の訂正を追加。** 時刻にずれがある場合、元の行を残したまま訂正を追記する。
 
 ### 実行結果
 
 bの検査票には2026-12-01T12:12:33Zとハッシュが残り、元のTSVの手入力時刻のずれを追記で訂正した。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-このコマンド例は機械的な状態変化の追試です。再開前の表示と検査票を保存し、別セッションに「確定済みの単位と残りを、ファイル根拠付きで返してください」と渡すと、引き継ぎの判断も試せます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-python scripts/cleanup.py status
-python scripts/cleanup.py run b
-python scripts/cleanup.py run c
-python scripts/cleanup.py status
+```text
+b検査12:12:33Z、log.shの承認要求12:12:42〜45Z、追記12:12:54Z
+c検査12:13:02Z、7条件合格
 ```
 
-`records/handoff.md` は停止時の再開ノートを短く組み直したものです。`records/decisions.tsv` は実行記録の抜粋、二つのJSONは当時の検査票です。 元の時刻を消さず、別行で訂正を入れる課題です。`rg -n '"ts"|"all_ok"' records/b.verify.json records/c.verify.json` で照合します。手入力はbが12:22:00Z、cが12:24:00Z。実際の検査票はbが12:12:33Z、cが12:13:02Zです。新しい監査行に「旧記録、検査票のパス、実時刻、訂正理由」を保存し、旧行も残っていることを確認します。
+## 補足
 
-練習では `records/decisions.tsv` をコピーし、`audit` 行を取り除いたコピーを初期入力にします。掲載した元ファイルは答え合わせ用に残します。
-
-もとのpickup行の `12:20:30Z` も手入力です。付記した監査行の実行ログでは、再開指示が `12:12:06.816Z`、`status` が `12:12:32.222Z`。前者で再開を指示し、後者でa完了・bとc未着手を観察した順です。
-
-## 判断の要点
-
-結果をきれいに書き換えるより、どこを根拠に訂正したか追える記録を残す。
-
-## 教材ファイル
+判断のログはTSV。元の記録と検査票の時刻がずれた場合、訂正行を追加する。
 
 :::details records/c.verify.json
 
@@ -428,5 +443,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[機能スキル「/show-me-your-work」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/show-me-your-work/SKILL.md)

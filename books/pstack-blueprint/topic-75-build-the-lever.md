@@ -2,47 +2,70 @@
 title: "原則 10 build-the-lever ── 人の反復を道具に渡す"
 ---
 
-同じ確認を安全に繰り返せるよう、スクリプトや小さな検査に切り出す。
+## 概要
 
-## 使うとき
-
-人の採否判断は残し、測定の再実行を機械で助ける。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 10 build-the-lever |
+| 何ができるか | 同じ確認を安全に繰り返せるよう、スクリプトや小さな検査に切り出す。 |
+| 使うとき | 同じ手作業や確認が繰り返され、道具や自動検査へ置き換えられるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Lever は「てこ」。繰り返す作業や検証を少ない手間でできる道具の比喩です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-build-the-lever/SKILL.md) |
 
 ## 実演
 
-この実演では、帳票レビューで繰り返す単位・行数の目視確認を道具にする場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　帳票の単位と行数を確認する検査を作る。
 
-1. 入力のcurrencyとrowsをチェッカーの基準にする。
-2. 単位の欠落、件数違い、余分な行、0行の脱落を実際に渡す。
-3. 変更後も同じチェッカーをPRのCIで呼ぶ。
+**実行する理由**　毎回の目視確認で見落としていた条件を、担当が替わっても同じ方法で検証できるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 毎朝の日報で、単位と行数を手で見ています。
+>
+> 単位の欠落とゼロ行の取りこぼしを検出できる検査を作ってください。
+>
+> 正しい出力と誤った出力で結果が分かれることも確認してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 日次帳票の専用スキルを設計してください。固定版 authoring-a-skill、build-the-lever、encode-lessons-in-structure の定義を読み、Cursor内蔵create-skillがない場合はその差を明記して、report-skill/SKILL.md と再実行可能な検査を作ってください。単位の欠落を検出し、ゼロを見落とさないことを確認してください。リモート投稿はしません。
+
+:::
+
+### コマンド実行後の流れ
+
+![毎回目で見ていた帳票条件を検査に渡す。帳票。単位・行数・明細を照合。正常と失敗を試す。単位欠落やゼロ件行の欠落を拒否。同じ検査を使う。生成時と教材PR #11のCI。](/images/pstack-blueprint/illustrations/topic-75-build-the-lever.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　単位・行数・明細を照合する検査を作る"] --> S2["2　欠落・余分な行・ゼロ行を試す"]
+    S2 --> S3["3　帳票生成と教材CIで同じ検査を使う"]
+```
+
+1. **単位・行数・明細を照合する検査を作る。** Claude Codeが、入力の通貨単位・行数・明細と出力を比べる帳票スキルとチェッカーを作る。
+2. **欠落・余分な行・ゼロ行を試す。** 著者が後続の教材検査で単位欠落、件数違い、余分な行、0行の脱落を渡す。
+3. **帳票生成と教材CIで同じ検査を使う。** 実際の帳票生成に使い、そのチェッカーを教材PRのCIでも呼ぶ。
 
 ### 実行結果
 
 既存の欠落例は拒否され、有効な帳票は通過。教材PR #11の検査も通った。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-チェッカーの追試はBashとPython 3.9以降で行います。Claude Codeで帳票生成を試す場合は、登録ありの作業場所で report-skill の SKILL.md と check_report.py を .claude/skills/report-skill/ に置き、SKILL.md に書かれたチェッカーのパスもその場所へ合わせます。比較する登録なしの場所にも同じ data.json と docs/incidents.md を置きます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-bash report-skill/test.sh
+```text
+PASS good
+PASS missing-unit
+PASS zero-count-omitted
 ```
 
-教材PR #11の `chapter-exercises` ワークフローはheadの `f62e8b93d820fc1868f4bc261e6d7402ab2fb0fd` をチェックアウトし、 `lessons/96-skill/check.sh` から `bash report-skill/test.sh` を実行しました。`records/pr11-ci.txt` にCIログの抜粋を載せています。自分のリポジトリで再利用するなら、ワークフローを `.github/workflows/` に置き、教材の `report-skill/`、`data.json`、`docs/` と `ci/check.sh` の内容を `lessons/96-skill/` に置きます。`ci/check.sh` はコピー先では `check.sh` にします。
+## 補足
 
-掲載のワークフローには、途中の教材が失敗したらその場でCIを止める `set -e` を明示しました。`records/pr11-ci.txt` は元のGitHub実行の記録です。
-
-## 判断の要点
-
-人が判断を繰り返す箇所を選び、誤りを検出する例で道具の価値を確かめる。
-
-## 教材ファイル
+毎回目で読む代わりに、単位・件数・明細をチェッカーで点検し、CIからも呼び出す。
 
 :::details records/pr11-ci.txt
 
@@ -263,5 +286,3 @@ B: 0128週次も金額の単位を明示せず差戻し。
 ```
 
 :::
-
-[原則「build-the-lever」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-build-the-lever/SKILL.md)

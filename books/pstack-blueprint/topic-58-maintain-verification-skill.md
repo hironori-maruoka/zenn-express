@@ -2,50 +2,73 @@
 title: "スキル 28 /maintain-verification-skill ── 実動作の検証手順を更新する"
 ---
 
-仕様と機能マップ、検査用ドライバーを照合し、古い条件を直して再実行する。
+## 概要
 
-## 使うとき
-
-アプリの不具合は検証の更新とは別に扱う。
-
-Claude Codeの入口名は `/pstack:maintain-verification-skill` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 28 `/maintain-verification-skill` |
+| 何ができるか | 仕様と機能マップ、検査用ドライバーを照合し、古い条件を直して再実行する。 |
+| 使うとき | 製品の仕様が変わり、既存の動作検査が新しい条件も拾うか確かめるとき。 |
+| 呼び出し方 | `/pstack:maintain-verification-skill` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Maintain は「保守する」。製品の変化に合わせ、既存の検証スキルを更新する名前です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/maintain-verification-skill/SKILL.md) |
 
 ## 実演
 
-この実演では、通知に宛先が加わった後、既存の検査が新仕様も守るか見直す場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　宛先の追加に合わせ、既存の通知検査を点検する。
 
-1. 実装担当とは別のCodexにソースと機能マップを読むよう頼む。
-2. 旧driveは宛先を指定しないため旧版でも合格した。新driveに同じIDを異なる宛先へ送る検査と、無効な宛先の検査を入れ、まず旧製品で実行する。
-3. 製品のハッシュを確認し、検査だけの差分をPR #12にする。
+**実行する理由**　IDだけを見る古い検査では、宛先が違う通知を誤って抑える不具合を見逃せるためです。
+
+この例では更新済みの検査の比較までを依頼します。実際に手直しする場合は、修正対象を検査スキルのディレクトリ内に絞ります。
+
+**実務での入力例**
+
+> `/pstack:maintain-verification-skill` 通知に宛先を加えたので、旧検査と新検査を比べたいです。
+>
+> 宛先を区別できない旧製品に両方の検査を当て、新検査だけが失敗することを確かめてください。
+>
+> 現行製品では新検査が通ることを確認し、製品や検査のコードは変えずに結果を記録してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:maintain-verification-skill 固定版の /pstack:maintain-verification-skill の検査です。最初に docs/harness/claude-code.md と skills/maintain-verification-skill/SKILL.md の実ファイルを Read ツールで読み、ログに残してください。教材 notify.mjs に宛先の仕様変更が入り、verify-skill/ の契約とドライバーが更新済みです。旧ドライバー verify-skill/drive-old.mjs、変更前 before/notify-with-dedup.mjs、現在のドライバーとマップ全1項目を比較し、新旧の検出の差と結果をまとめます。Nodeで node verify-skill/doctor.mjs と node verify-skill/drive.mjs、node --test を直接実行し、期待と一致を確認してください。既存の製品や検査コードへ変更しない。結果は maintenance-follow-up.md に書いてください。旧版の別根拠は driver-replay-proof.txt。PRはこの試行の範囲外です。
+
+:::
+
+### コマンド実行後の流れ
+
+![検査を更新して、宛先の誤りを見逃さなくする。古い検査。誤った宛先の旧製品を通す。新しい検査。誤った旧製品を落とす。現行製品。新しい検査を通る。](/images/pstack-blueprint/illustrations/topic-58-maintain-verification-skill.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　更新済みの検査をCodexで比較"] --> S2["2　宛先の不具合に旧・新検査を当てる"]
+    S2 --> S3["3　現行製品で新検査が通るか確認"]
+```
+
+1. **更新済みの検査をCodexで比較。** 更新済みの検査について、旧版と現行版の比較をClaude Codeに依頼する。利用上限に達したので、Codexで検査を続ける。
+2. **宛先の不具合に旧・新検査を当てる。** 旧製品に旧driveと新driveを当て、宛先の不具合を新driveだけが検出することを確認する。
+3. **現行製品で新検査が通るか確認。** 正しい製品に新driveを当てて合格を確かめる。検査スキルに限った変更のPRは、この対話とは別の保守検証で確認する。
 
 ### 実行結果
 
-旧driveは宛先の不具合を見逃した。新driveは不正な旧製品で落ち、正しい製品で通った。独立保守のPRは検査スキル配下の6ファイルだけだった。
+Claude Codeのセッションは利用上限で止まりました。以下はCodexで続けた検査です。旧driveは宛先の不具合を見逃した。新driveは不正な旧製品で落ち、正しい製品で通った。別の保守検証で確認したPRには、検査スキル配下の6ファイルだけが含まれていました。
 
-## この章で追試する
+**新旧ドライバーの終了コード（既存ログから抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-mkdir -p old-product/verify-skill
-cp before/notify-with-dedup.mjs old-product/notify.mjs
-cp verify-skill/drive-old.mjs verify-skill/drive.mjs old-product/verify-skill/
-node old-product/verify-skill/drive-old.mjs
-node old-product/verify-skill/drive.mjs
-node verify-skill/doctor.mjs
-node verify-skill/drive.mjs
-node --test notify.test.mjs
+```text
+old driver with previous product: 0
+new driver with previous product: 1
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+new driver with current product: 0
 ```
 
-旧製品に対する2本目のdriveは意図的に失敗します。古いdriveは終了コード0、新しいdriveは1です。現行製品に新しいdriveを当てると0に戻り、テストも合格します。
+## 補足
 
-## 判断の要点
-
-保守の範囲を検査側に固定すると、製品の不具合を検査で隠さず切り分けられる。
-
-## 教材ファイル
+旧検査は通知IDだけ、新しい検査は宛先ごとの再送と無効な宛先も対象にする。
 
 :::details notify.test.mjs
 
@@ -400,5 +423,3 @@ Part B (recipient): the stored notification for alice equals the posted event in
 ```
 
 :::
-
-[機能スキル「/maintain-verification-skill」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/maintain-verification-skill/SKILL.md)

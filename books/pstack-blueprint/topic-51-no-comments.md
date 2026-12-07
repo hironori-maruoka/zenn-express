@@ -2,47 +2,70 @@
 title: "スキル 21 /no-comments ── コメントを点検する"
 ---
 
-コードの説明を繰り返すコメントを見直し、必要な理由や制約を残す。独立した査読の指摘を照合する。
+## 概要
 
-## 使うとき
-
-文章一般の整理には /unslop。
-
-Claude Codeの入口名は `/pstack:no-comments` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 21 `/no-comments` |
+| 何ができるか | コードの説明を繰り返すコメントを見直し、必要な理由や制約を残す。独立した査読の指摘を照合する。 |
+| 使うとき | コードと同じ内容を繰り返すコメントを点検し、必要な説明を残すとき。 |
+| 呼び出し方 | `/pstack:no-comments` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | No comments は直訳すると「コメントなし」。この教材ではコードの意味を書き直しただけのコメントを点検します。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/no-comments/SKILL.md) |
 
 ## 実演
 
-この実演では、施設の取得関数に、コードと同じ意味を繰り返すコメントがある場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　施設取得のコードと重複しているコメントを見直す。
 
-1. /pstack:no-comments に沿って別担当に対象行をレビューさせる。
-2. 処理名を言い換えていただけのコメントを消す。
-3. 型検査とレビュー結果を確認する。
+**実行する理由**　説明とコードを別々に追う負担を減らし、設計理由などコードから読めない情報は残すためです。
+
+**実務での入力例**
+
+> `/pstack:no-comments` 施設を取得する関数に、処理を言い直すコメントが多くあります。
+>
+> コードと同じ意味のコメントを絞り、その場で読めない理由や制約は残してください。
+
+実演で記録された呼び出しは `/pstack:poteto-mode` です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 公共施設一覧 old.html を reference.html の承認済み表示へ揃えてください。固定版 Visual parity、typescript-best-practices、no-comments、subtract-before-you-add、minimize-reader-load の定義を使用してください。元の2ファイルを保存し、修正版は new.html に置きます。見本は書き換えず、実ブラウザーでの厳密なピクセル比較が使えなければ外部検証待ちとしてください。facilities.ts は型を明示し、コメントは可能なら独立査読を使って必要な例外も見てください。
+
+:::
+
+### コマンド実行後の流れ
+
+![取得関数を読めば分かる注釈を1件減らす。見直す前。コードと同じ説明が重なる。手入れ。取得関数の重複注釈を1件削除。後続の検査。変更したあとも型を検査。](/images/pstack-blueprint/illustrations/topic-51-no-comments.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　コードと同じことを述べる注釈を探す"] --> S2["2　注釈を1件削除し残りを再点検"]
+    S2 --> S3["3　後続の型検査で変更前後を確認"]
+```
+
+1. **コードと同じことを述べる注釈を探す。** Claude Codeが取得関数にある説明とコードを照合し、処理を言い直しているコメントを1件見つける。
+2. **注釈を1件削除し残りを再点検。** 対象コメントを削除し、残ったコメントを別の視点で点検する。
+3. **後続の型検査で変更前後を確認。** 当時の対話では `tsc` は未実行。後続の教材の型検査で変更前後を確認する。
 
 ### 実行結果
 
 取得関数のコメントを1か所削った。例外として残すコメントの追加指摘はなかった。
 
-## この章で追試する
+**当時の応答（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-npx --yes --package typescript@5.9.3 -- tsc --strict --noUncheckedIndexedAccess --noEmit facilities.ts
+```text
+**目的:** `old.html` を `reference.html` の承認済み表示に揃え、修正版を `new.html` に置く。`facilities.ts` は型を明示し、コメントは独立査読にかける。
+- 「Get a facility item…」というコメントは、コードの言い直しなので削除しました。
+- **型検査**: `tsc` がないため `facilities.ts` はコンパイルしていません。目視確認のみです。
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:no-comments を使ってください。目的は「施設の取得関数に、コードと同じ意味を繰り返すコメントがある」です。/pstack:no-comments に沿って別担当に対象行をレビューさせる。入力、判断根拠、確認できた範囲を返してください。
-
-教材の `before/comment-case.ts` は、実演で見つけた「取得関数名を言い換えるコメント」を短く再現したものです。このファイルを `/pstack:no-comments` に渡し、「処理名だけから分かるコメントと、実装だけでは分からない理由を分類し、削除を提案してください」と頼みます。例の先頭1行だけを削り、`tsc --strict --noUncheckedIndexedAccess --noEmit before/comment-case.ts` を削除前後で実行して結果を比較します。実演素材の型検査も上のコマンドで試せます。
-
-## 判断の要点
-
-何をするかは型と名前で伝え、残すコメントにはコードから分からない制約や理由を置く。
-
-## 教材ファイル
+同じ意味のコメントを削っても、型や関数の実行条件が変わらないことを確認した。
 
 :::details before/comment-case.ts
 
@@ -72,5 +95,3 @@ export const lookupFacility = (index: number): Facility | undefined => facilitie
 ```
 
 :::
-
-[機能スキル「/no-comments」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/no-comments/SKILL.md)

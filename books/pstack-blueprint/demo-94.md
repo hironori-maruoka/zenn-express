@@ -10,6 +10,10 @@ title: "94. 遅い画像変換バッチの原因を測り、改善を積み上�
 | 機能スキル | [/why](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-39-why)、[/benchmark-checklist](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-55-benchmark-checklist) |
 | 原則 | [attack-the-premise](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-69-attack-the-premise)、[explain-the-number](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-86-explain-the-number) |
 
+![画像変換の遅さを調べ、出力を保って速くする。保存済みCPU記録。paletteが全体の約81％。入力サイズは未特定。新しく60,000画素を変換。同じ色の対応表を60,000回作ると確認。候補A・Bを比較。Aは表を1回だけ作る。Bは表を1バイト配列にし、確保済み出力へ書く。初回の結果。出力は全21回一致。起動込みの中央値は426.3 → 25.7 ms（旧版→B）。](/images/pstack-blueprint/illustrations/demo-94.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 保存済みデータと取り直したデータを照合する
 
 Trace forensics の工程で、保存済みのV8プロファイルを読みました。対象関数 `palette` の自己時間は389 ms、記録時間481 msの約81%でした。コードでは画素ごとに256要素のパレットを作り直していました。保存済みプロファイルから入力サイズは特定できません。`/why` で履歴を見ても教材の初期コミット1件だけだったため、設計者がその実装を選んだ経緯は不明です。別の小さな履歴教材では `/why` が2件の実コミットと差分を読み、固定パレットをバッチごとの入力に変えた理由を特定しました。印刷と画面でパレットが違い、共有すると次のバッチに誤った値を持ち越すためです。この記録は、性能を測った教材の設計理由には使っていません。

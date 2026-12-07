@@ -2,43 +2,70 @@
 title: "スキル 25 /benchmark-checklist ── 性能計測を検査する"
 ---
 
-負荷、測定単位、反復、ばらつき、出力の同等性を見て測定を評価する。
+## 概要
 
-## 使うとき
-
-仮説から改善を何回も試す手順は Hillclimb。
-
-Claude Codeの入口名は `/pstack:benchmark-checklist` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 25 `/benchmark-checklist` |
+| 何ができるか | 負荷、測定単位、反復、ばらつき、出力の同等性を見て測定を評価する。 |
+| 使うとき | 性能比較の数字を採用する前に、負荷・反復・測定範囲などの条件を照合するとき。 |
+| 呼び出し方 | `/pstack:benchmark-checklist` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Benchmark は比較の基準や測定、checklist は「点検表」。測定値を比較できる条件がそろったかを確認します。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/benchmark-checklist/SKILL.md) |
 
 ## 実演
 
-この実演では、性能表を受け取った人が、同条件で測られたか検査する場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　画像変換のベンチマーク結果と計測条件を監査する。
 
-1. 採用候補の測定で60,000画素、各版7回、交互実行を確認する。
-2. 出力のSHA-256とエラー数も見る。
-3. 変換本体と親プロセスが測る実時間を分けて報告する。
+**実行する理由**　処理だけの時間と起動込みの時間が混ざった数字を、性能改善の根拠として使わないようにするためです。
+
+**実務での入力例**
+
+> `/pstack:benchmark-checklist` 60,000画素で測った画像変換の結果をレビューしてください。
+>
+> 生データとスクリプトから、条件、出力の一致、計装と本計測の違いを確認してください。
+>
+> 高速化を裏付けられるかを先に判断し、その判断がどの測定条件に限られるか添えてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:benchmark-checklist 固定版 /benchmark-checklist を最初に Read し、本教材60,000画素の再試行の raw evidence benchmark-audit-input.txt と bench.mjs、batch.instrumented.mjs を実際に照合してください。物理限界はあくまでCPUバッチなので、桁と処理数を照合し、clock速度など未確認なら書く。元の計測と新追試の結果を混ぜず、計装と本計測を分け、測った範囲の判定と7項目の根拠を benchmark-audit.md に保存してください。ファイル1つ以外なし。
+
+:::
+
+### コマンド実行後の流れ
+
+![再測定の集計を、二つの測定区間で読む。各版7回の中央値。同じ60,000画素、毎回新しいNode.js。変換本体のみ。旧版421.970 → B 0.489 ms。起動から終了まで。旧版451.1 → B 26.0 ms。](/images/pstack-blueprint/illustrations/topic-55-benchmark-checklist.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　同条件の再測定かを監査"] --> S2["2　出力一致とエラー数を照合"]
+    S2 --> S3["3　測定区間別に高速化の範囲を判断"]
+```
+
+1. **同条件の再測定かを監査。** 採用候補の測定で60,000画素、各版7回、交互実行を確認する。
+2. **出力一致とエラー数を照合。** 出力のSHA-256とエラー数も見る。
+3. **測定区間別に高速化の範囲を判断。** 変換本体と親プロセスが測る実時間を分けて報告する。
 
 ### 実行結果
 
-独立した /benchmark-checklist の照合で、21実行、出力一致、エラー0と、1スレッドでの比較が確認できた。
+監査の判定は、60,000画素の固定入力を各回新しいNode.jsプロセスで処理した範囲での高速化です。再測定で旧版と候補Bの中央値を比べると、変換本体は421.970 msから0.489 msへ、起動込みは451.1 msから26.0 msへ短縮しました。
 
-## この章で追試する
+監査担当は再測定のサマリで、各版7回、全出力一致、エラー0、単一スレッドでの比較を確認しました。監査時に渡された再測定の資料には各回の生ログがなく、中央値と範囲はサマリの値です。初回計測は別の記録として照合しました。
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
+**教材の検査ログ（抜粋）**
 
-```bash
-node bench.mjs
+```text
+total errors: 0 | pixels per run: 60000 | runs per variant: 7
 ```
 
-上の計測で出た `runs.tsv` と `bench.mjs` を別セッションへ渡し、`/pstack:benchmark-checklist` に「入力サイズ、各版の回数、起動条件、ハッシュ、エラー、計装の有無を確かめ、変換本体と起動込みの中央値を区別してください」と依頼します。実演の照合では、計装版は原因切り分けとして分け、比較は固定入力・新規プロセス・単一スレッドの範囲で採用しました。当時の判定は `records/audit-excerpt.md` で確認できます。
+## 補足
 
-## 判断の要点
-
-数字の見栄えより、負荷、繰り返し、測定区間、検査結果がそろっているかを見る。
-
-## 教材ファイル
+`bench.mjs` は3方式を測る教材。pstackのスキルには、すでに測った結果と計測条件を渡した。
 
 :::details records/audit-excerpt.md
 
@@ -200,5 +227,3 @@ for (const n of names) {
 ```
 
 :::
-
-[機能スキル「/benchmark-checklist」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/benchmark-checklist/SKILL.md)

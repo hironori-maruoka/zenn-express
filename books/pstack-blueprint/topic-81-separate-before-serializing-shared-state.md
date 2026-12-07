@@ -2,52 +2,69 @@
 title: "原則 16 separate-before-serializing-shared-state ── 共有の前に分離を試す"
 ---
 
-並行作業の書き込み先や判断を分け、共有が必要な箇所だけ順番や調停を決める。
+## 概要
 
-## 使うとき
-
-分離できない実際の不変条件だけを共有の理由にする。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 16 separate-before-serializing-shared-state |
+| 何ができるか | 並行作業の書き込み先や判断を分け、共有が必要な箇所だけ順番や調停を決める。 |
+| 使うとき | 同じ作業場所や状態を共有すると、独立した作業まで順番待ちになるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Serializing はここでは処理を「順番に並べる」こと。Shared state は「共有状態」です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md) |
 
 ## 実演
 
-この実演では、名前整形と件数計算を、共通ブランチに置く前に本当に依存するか確かめる場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　2件のローカル差分を別の作業ツリーで検査する。
 
-1. 二つの変更を別worktreeへ置く。
-2. 整形だけ、計数だけでテストを実行する。
-3. 両者が独立に判定できたら別PRにする。
+**実行する理由**　独立した変更を共通ブランチで競わせず、個別に作業と検証を進められるか判断するためです。
+
+**実務での入力例**
+
+> `/pstack:swarm` 整形と件数計算は独立していそうです。
+>
+> 別々の作業ツリーで差分とテストを確認し、共有ファイルを変更していないか調べてください。
+>
+> 統合の前に、それぞれの検証結果をまとめてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:swarm 教材の二つの独立変更をレビューします。固定版 swarm、interrogate、separate-before-serializing-shared-state、opening-a-pr、babysit、autopilot-full を参照し、各ローカルworktreeで変更とテストが分離されていることを実際に確認してください。可能なら実装者とは別の二人の読み取り担当に検査を分けて、結果を統合します。GitHubへの書き込みとマージは対象外なので未実施と明記。
+
+:::
+
+### コマンド実行後の流れ
+
+![共有する前に、それぞれを単独で確かめる。整形の作業場所。内部の空白を保持。PR #14では独立した動作判定と同じheadのCIが合格。計数の作業場所。空は0、2要素は2。PR #15では独立した動作判定と同じheadのCIが合格。](/images/pstack-blueprint/illustrations/topic-81-separate-before-serializing-shared-state.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　整形・計数を分けるが初回検査は停止"] --> S2["2　抽出コピーごとに検査する"]
+    S2 --> S3["3　後続PRで独立判定とCIを照合"]
+```
+
+1. **整形・計数を分けるが初回検査は停止。** `/pstack:swarm` で整形と計数を分ける。最初の対話ではBashの実行承認待ちで検査できなかった。
+2. **抽出コピーごとに検査する。** 後続の担当は、それぞれの作業ツリーでの実行に先立ち、ローカルへ抽出したコピーで整形と計数の検査を個別に実行する。
+3. **後続PRで独立判定とCIを照合。** 著者が別に作った2件の教材用PRで、各headの独立判定とCIを照合する。
 
 ### 実行結果
 
 整形は内部空白を保持し、計数は空配列0件と要素2件を別々に確認した。追試のPR #14・#15も独立に合格。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-以下は整形・計数を個別に確かめるローカル検査です。PRを試す場合は自分の検証用リポジトリでブランチを分け、CIログには git rev-parse HEAD の結果を記録します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-node checks/format-probe.mjs
-node checks/count-probe.mjs
+```text
+{"formatted":"a  b","unicodePreserved":true,"pass":2}
+{"empty":0,"two":2,"pass":2}
 ```
 
-`records/exact-head.tsv` は個人用リポジトリで記録した照合値の抜粋です。`headRefOid` とCIが表示した `CHECKED_OUT_SHA` を行ごとに比較できます。
+## 補足
 
-自分の教材で作業場所を分けるときは、空の検証リポジトリを初期化し、基点をコミットします。基点で `git worktree add -b lesson/format ../pstack-format HEAD` と `git worktree add -b lesson/count ../pstack-count HEAD` を個別に実行します。整形worktreeに `checks/format*.mjs`、計数worktreeに `checks/count*.mjs` を置き、担当分だけコミットします。
-
-それぞれ別担当へ「このフォルダーの担当ファイルと `git rev-parse HEAD` の値を報告し、整形なら `node checks/format-probe.mjs`、計数なら `node checks/count-probe.mjs` を単独で実行してください。終了結果と合否だけを返してください」と渡します。整形の期待値は内部空白の保持と日本語文字、計数は0件と2件です。
-
-教材をCIで試す場合は、`checks/` の担当ファイルと `*-probe.test.mjs` を同じ位置に置きます。Actionsの `node --test` がテスト用の入口を検出し、単独で実行したNode検査と同じアサーションを評価します。
-
-## 判断の要点
-
-一緒に扱う必要がなければ、待ち合わせや衝突のための仕組みを増やさずに済む。
-
-## 教材ファイル
+整形処理と件数処理の変更は互いに依存しない。別の作業ツリーとコミットで検査した。
 
 :::details checks/count-probe.test.mjs
 
@@ -141,5 +158,3 @@ console.log(JSON.stringify({empty:0,two:2,pass:2}));
 ```
 
 :::
-
-[原則「separate-before-serializing-shared-state」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md)

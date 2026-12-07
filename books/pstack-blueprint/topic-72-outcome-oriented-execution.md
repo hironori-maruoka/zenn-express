@@ -2,45 +2,77 @@
 title: "原則 07 outcome-oriented-execution ── 成果まで確かめる"
 ---
 
-中間成果の数より、利用者が最終的に何をできるかと、その確認条件を優先する。
+## 概要
 
-## 使うとき
-
-途中の段階にも終了を判定できる検査を残す。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 07 outcome-oriented-execution |
+| 何ができるか | 中間成果の数より、利用者が最終的に何をできるかと、その確認条件を優先する。 |
+| 使うとき | 段階的な移行で、検査可能な最終構造と途中の完了条件を決めるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Outcome-oriented execution は「成果を基準に進めること」。移行の途中で保つ範囲を決め、検証できる最終構造に収束させます。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-outcome-oriented-execution/SKILL.md) |
 
 ## 実演
 
-この実演では、内部APIの移行を「ファイルを書き換えた」以外の成果で判断する場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　配送APIの移行を利用経路と検査の達成で判断する。
 
-1. 成功条件を旧CLIと同じ外部状態が返ることに置く。
-2. cancel complete と移行用テストを旧・新の入り口に結び付ける。
-3. 現行headを検査したことをCIで確かめる。
+**実行する理由**　移行の途中で旧APIも新APIも使われる状態を残さず、利用者への契約を守って完了と判断するためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 配送の内部API移行を進めてください。
+>
+> 旧呼び出しが残らず、現在の入口から同じ配送と取消の結果が出ることを確認してください。
+>
+> 実施できなかった検査は分けて報告してください。
+
+:::details 実演で使った入力（当時の記録）
+
+最初の実装セッションはターン上限に達しました。2つ目の入力は、移行後の状態を点検した対話です。
+
+**入力 1**
+
+> /pstack:poteto-mode 教材操作者として作成済み PLAN.md の実行を承認します。固定版 refactoring プレイブックと redesign-from-first-principles、outcome-oriented-execution、type-system-discipline、migrate-callers-then-delete-legacy-apis を読み、現在の振る舞いを先にテストで固定してから内部APIを移し、旧呼出し元が残らず、同じ公開インターフェイスの検査が通るところまで進めてください。この段階では仕様を増やさないでください。
+
+**入力 2**
+
+> /pstack:poteto-mode 配送の内部移行の続きです。refactoring と migrate-callers-then-delete-legacy-apis の実ファイルを確認し、現在の作業ファイルを点検して、移行前の呼び出しと同じ結果かをテストしてください。実装済み・未実装と、型の検査を実際にできたかを証拠で分けて報告してください。仕様変更はしない。
+
+:::
+
+### コマンド実行後の流れ
+
+![コード変更だけでなく、利用者の結果まで引き取る。コードを確認。新APIを使う入口へ移行。利用者の結果。旧・新CLIともcancelled。検査を照合。移行9件とPR #10のCIが合格。](/images/pstack-blueprint/illustrations/topic-72-outcome-oriented-execution.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　初回：新APIへの移行と挙動維持を条件にする"] --> S2["2　別の対話：旧APIの残存と取消の挙動を確認"]
+    S2 --> S3["3　後続の教材PR：現行コミットのCIを確認"]
+```
+
+1. **初回の対話で完了条件を決める。** 呼び出し元を新しい内部APIに移し、利用者がCLIから得る結果を保つことを条件にしました。実装を進めた最初の対話はターン上限に達しました。
+2. **別の対話で、移行先と利用者に見える挙動を点検する。** `run.mjs` が新APIを呼び、実行コードには旧APIへの参照が残っていないことを確認しました。旧・新のCLIに `cancel complete` を渡すと、両方が `cancelled` を返し、移行用テストも合格しました。
+3. **後続の教材PRでCIを確認する。** 教材PR #10でCIが現行コミットを検査し、合格したことを別に確認しました。
 
 ### 実行結果
 
-両CLIはcancelled、移行用テストは9件合格、PR #10でCIが通った。
+新APIへの移行をコードで確認しました。両CLIは `cancelled` を返し、移行用テスト9件と教材PR #10のCIが合格しました。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node .baseline-check/run.mjs cancel complete
-node run.mjs cancel complete
-node --test test/characterization.test.mjs test/step.test.mjs
+```text
+cancelled
+ℹ pass 9
 ```
 
-`records/exact-head.tsv` は個人用リポジトリで記録した照合値の抜粋です。`headRefOid` とCIが表示した `CHECKED_OUT_SHA` を行ごとに比較できます。
+## 補足
 
-## 判断の要点
-
-成果とは外から使える形と証拠。変更量だけでは合格を決められない。
-
-## 教材ファイル
+移行後の構造は、新しい状態遷移APIにCLIから入る。旧版の動作は履歴との比較に使った。
 
 :::details records/exact-head.tsv
 
@@ -259,5 +291,3 @@ test("unknown input is dropped at the boundary, never reaching step", () => {
 ```
 
 :::
-
-[原則「outcome-oriented-execution」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-outcome-oriented-execution/SKILL.md)

@@ -2,47 +2,68 @@
 title: "スキル 03 /poteto-help ── 使い始めの案内"
 ---
 
-したい仕事から入口となる手順やスキルを選び、次に送る文を示す。
+## 概要
 
-## 使うとき
-
-現在の処理を実際に調べるには /how や Investigation を使う。
-
-Claude Codeの入口名は `/pstack:poteto-help` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 03 `/poteto-help` |
+| 何ができるか | したい仕事から入口となる手順やスキルを選び、次に送る文を示す。 |
+| 使うとき | pstackのどの入口を使うか分からず、次の入力を相談するとき。 |
+| 呼び出し方 | `/pstack:poteto-help` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Help は「案内・助け」。poteto-mode や個別スキルを選ぶための入口です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-help/SKILL.md) |
 
 ## 実演
 
-この実演では、棚卸しの現状を調べる入口を、案内だけで見つける場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　棚卸しCLIを理解するのに合うpstackの入口を聞く。
 
-1. /pstack:poteto-help に在庫差を確かめたいと伝える。
-2. 案内に出る操作と調査手順を読む。
-3. /pstack:poteto-mode に渡す依頼を考える。
+**実行する理由**　コード変更を始める前に、計算の仕組みと変更理由をそれぞれ何で調べればよいか知るためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-help` 在庫CLIの計算と入荷予定の扱いを理解したいです。
+>
+> いまの動作を調べる入口と、次に何と入力するとよいかを教えてください。
+>
+> まず使い方だけ知りたいです。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-help 在庫CLIに慣れていない。棚卸しの差を見せたいが、まず今の計算と入荷予定の扱いを理解したい。pstackでどの手順やスキルを使うとよく、次に何と入力すればよい？今回は使い方を知りたいので、実装には着手しないで。
+
+:::
+
+### コマンド実行後の流れ
+
+![最初の質問が、次のスキルの選び方になる。案内に相談。この在庫処理を理解したい。動作が知りたい。/pstack:how。理由が知りたい。/pstack:why。](/images/pstack-blueprint/illustrations/topic-33-poteto-help.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　何を調べたいか案内に伝える"] --> S2["2　動作はhow・理由はwhyと案内"]
+    S2 --> S3["3　次に送る調査の入力を得る"]
+```
+
+1. **何を調べたいか案内に伝える。** 在庫の計算と入荷予定の扱いを知りたいと伝える。
+2. **動作はhow・理由はwhyと案内。** `poteto-help` が使い方の資料を読み、現在の動作は `/how`、理由は `/why` で調べられると案内する。
+3. **次に送る調査の入力を得る。** `/pstack:how` に続けて送れる調査依頼を示す。
 
 ### 実行結果
 
-入口とInvestigationの使い分けが確認できた。案内はファイルの変更を伴わなかった。
+最初に `/pstack:how`、理由の確認には `/pstack:why` が案内された。案内の段階で実装は始めていない。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-node fixture/cli.mjs fixture/data/snapshot.json
+```text
+Use `/pstack:how` first, then `/pstack:why`. I haven't started any work. I read only the adapter, the recipes file and the `how` skill, and listed the inventory folder.
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:poteto-help を使ってください。目的は「棚卸しの現状を調べる入口を、案内だけで見つける」です。/pstack:poteto-help に在庫差を確かめたいと伝える。入力、判断根拠、確認できた範囲を返してください。
-
-案内を要約すると「既存処理を知りたい場合は、まず `/pstack:how` で仕組みを調べる」です。次に送る例は「`/pstack:how` この在庫CLIの入力、帳簿と実棚の計算、入荷予定の扱いを根拠のファイルとともに説明してください」。変更なしで入力を補いながら実行で確かめる依頼なら、`/pstack:poteto-mode` に「在庫差の現行仕様を読み取り専用で調査し、PENのCLI出力と手計算を比べて」と渡すと、選んだ手順と実行結果を観察できます。
-
-## 判断の要点
-
-案内は一覧を読む場面より、次にどんな指示を出すか選ぶ場面で役立つ。
-
-## 教材ファイル
+読み手の目的は在庫差の扱いを知ること。ここでは次に依頼する調査を決めた。
 
 :::details fixture/cli.mjs
 
@@ -93,5 +114,3 @@ export function summarizeStock({ events, counts }) {
 ```
 
 :::
-
-[機能スキル「/poteto-help」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-help/SKILL.md)

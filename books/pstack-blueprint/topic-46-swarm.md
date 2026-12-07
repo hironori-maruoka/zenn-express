@@ -2,54 +2,75 @@
 title: "スキル 16 /swarm ── 独立作業を分担する"
 ---
 
-異なる調査や検証を並列に頼み、共通の報告形式で根拠をまとめる。
+## 概要
 
-## 使うとき
-
-各担当が同じ案を競うなら /arena。
-
-Claude Codeの入口名は `/pstack:swarm` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 16 `/swarm` |
+| 何ができるか | 異なる調査や検証を並列に頼み、共通の報告形式で根拠をまとめる。 |
+| 使うとき | 独立できる複数の作業を同時に依頼し、それぞれの成果を確認するとき。 |
+| 呼び出し方 | `/pstack:swarm` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Swarm は「群れ」。独立した作業を複数の担当に分けて進める様子を表します。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/swarm/SKILL.md) |
 
 ## 実演
 
-この実演では、独立した整形と計数を複数担当に割り当てる場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　独立した整形と件数計算の検査を並行で分担する。
 
-1. 先行試行で /pstack:swarm の担当に別worktreeと各コミットを渡したが、Bashの制限で担当の検査は止まった。
-2. 別試行では、教材の抽出コピーを整形と計数に分け、各担当へ単独のNode検査を渡した。
-3. 著者が抽出元と担当の出力を照合した。計数担当のコミット参照は未確認として残した。
+**実行する理由**　担当ごとに入力と検査を分け、どちらの結果かを追えるようにするためです。
+
+**実務での入力例**
+
+> `/pstack:swarm` 名前整形と件数計算のローカル差分を別々の担当に検査させてください。
+>
+> 各担当は割り当てたテストだけを実行してください。
+>
+> 実行コマンドと成否を、担当別にまとめてください。
+
+:::details 実演で使った入力（当時の記録）
+
+**入力 1**
+
+> /pstack:swarm 教材の二つの独立変更をレビューします。固定版 swarm、interrogate、separate-before-serializing-shared-state、opening-a-pr、babysit、autopilot-full を参照し、各ローカルworktreeで変更とテストが分離されていることを実際に確認してください。可能なら実装者とは別の二人の読み取り担当に検査を分けて、結果を統合します。GitHubへの書き込みとマージは対象外なので未実施と明記。
+
+**入力 2**
+
+> /pstack:swarm 固定版 /swarm で、ローカルだけの2コミットを独立した2担当に検査してもらいます。担当Aには単純なコマンド「node checks/format-probe.mjs」だけ、Bには「node checks/count-probe.mjs」だけを実行するように指定してください。シェルで連結、引用、Unicodeを使うコマンドを組み立てないでください。テストは各自に割り当てた合成ファイルだけ。対象はA 6c6fd2d、B 90bf48e のコミットから著者が抽出したファイルです。作業前と後に本人が指定範囲を読む。両担当の実際のコマンド、標準出力と成否を統合で報告してください。外部接続やファイルの変更なし。
+
+:::
+
+### コマンド実行後の流れ
+
+![整形と計数を別担当が、別の場所で確かめる。整形の担当。前後の空白を処理。担当分の2条件に合格。計数の担当。空と要素ありを検査。担当分の2条件に合格。](/images/pstack-blueprint/illustrations/topic-46-swarm.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　担当に振り分けるが初回の実行は停止"] --> S2["2　別試行で整形と計数の検査を分ける"]
+    S2 --> S3["3　担当別の出力と抽出元を照合"]
+```
+
+1. **担当に振り分けるが初回の実行は停止。** 先行試行で /pstack:swarm の担当に別worktreeと各コミットを渡したが、Bashの制限で担当の検査は止まった。
+2. **別試行で整形と計数の検査を分ける。** 別試行では、教材の抽出コピーを整形と計数に分け、各担当へ単独のNode検査を渡した。
+3. **担当別の出力と抽出元を照合。** 著者が抽出元と担当の出力を照合した。計数担当のコミット参照は未確認として残した。
 
 ### 実行結果
 
 別試行で各担当が2条件ずつ実行して合格。ツール制限で止まった先行試行は別に記録した。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-以下は整形・計数を個別に確かめるローカル検査です。PRを試す場合は自分の検証用リポジトリでブランチを分け、CIログには git rev-parse HEAD の結果を記録します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-node checks/format-probe.mjs
-node checks/count-probe.mjs
+```text
+{"formatted":"a  b","unicodePreserved":true,"pass":2}
+{"empty":0,"two":2,"pass":2}
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:swarm を使ってください。目的は「独立した整形と計数を複数担当に割り当てる」です。/pstack:swarm で別worktreeと対象コミットを渡す。入力、判断根拠、確認できた範囲を返してください。
-
-自分の教材で作業場所を分けるときは、空の検証リポジトリを初期化し、基点をコミットします。基点で `git worktree add -b lesson/format ../pstack-format HEAD` と `git worktree add -b lesson/count ../pstack-count HEAD` を個別に実行します。整形worktreeに `checks/format*.mjs`、計数worktreeに `checks/count*.mjs` を置き、担当分だけコミットします。
-
-それぞれ別担当へ「このフォルダーの担当ファイルと `git rev-parse HEAD` の値を報告し、整形なら `node checks/format-probe.mjs`、計数なら `node checks/count-probe.mjs` を単独で実行してください。終了結果と合否だけを返してください」と渡します。整形の期待値は内部空白の保持と日本語文字、計数は0件と2件です。
-
-当時の担当コミットは整形 `6c6fd2d` と計数 `90bf48e` です。作業ツリーやGit参照を渡した先行試行では担当側のBash制限により `BLOCKED`。掲載の別試行では、著者が用意した抽出コピーのNode検査を担当が実行しました。計数担当にはGitで対象コミットを確認できない制約が残りました。実際の担当報告は `records/worker-probe.md` です。
-
-## 判断の要点
-
-同時に担当する条件には、依存がないことに加え、独立に成果を検査できる入口が必要。
-
-## 教材ファイル
+整形は内部空白の維持、計数は0件と2件の入力を題材にした。
 
 :::details records/worker-probe.md
 
@@ -122,5 +143,3 @@ console.log(JSON.stringify({empty:0,two:2,pass:2}));
 ```
 
 :::
-
-[機能スキル「/swarm」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/swarm/SKILL.md)

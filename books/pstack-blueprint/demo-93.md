@@ -10,6 +10,10 @@ title: "93. 障害後の再送で通知が二重に届く不具合を直す"
 | 機能スキル | [/tdd](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-49-tdd)、[/create-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-57-create-verification-skill)、[/maintain-verification-skill](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-58-maintain-verification-skill)（更新後を著者が再実行） |
 | 原則 | [laziness-protocol](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-66-laziness-protocol)、[make-operations-idempotent](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-79-make-operations-idempotent)、[test-behavior-not-implementation](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-85-test-behavior-not-implementation)、[fix-root-causes](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-83-fix-root-causes)、[prove-it-works](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-82-prove-it-works) |
 
+![同じ通知の再送で、失敗から合格まで見る。障害の再現。保存後に失敗、同じIDを再送。修正前後を比較。受信箱2件 → 1件。次の変更にも備える。公開操作を使う検査を更新。](/images/pstack-blueprint/illustrations/demo-93.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 同じテストが失敗から成功に変わる
 
 Bug fix を選び、このローカル試行では主担当が直接、`/tdd` で通知を受け取る側から先にテストを作りました。固定版にある別の実装担当への委任とPRは、この章の観察範囲外です。最初の `node --test` はテスト0件でした。新設したテストで、保存後に `response unavailable` を起こし、同じIDで再送したとき、受信箱が1件になると期待します。修正前の実測は2件で失敗しました。修正後は同じテストを含む2件が成功しました。

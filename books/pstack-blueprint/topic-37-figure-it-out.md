@@ -2,52 +2,70 @@
 title: "スキル 07 /figure-it-out ── 既存手順に収まらない仕事"
 ---
 
-完了を観測できる条件を決め、小さな仮説検証を回し、判断の根拠を残す。
+## 概要
 
-## 使うとき
-
-既知の仕事には専用プレイブックがあるか先に確かめる。
-
-Claude Codeの入口名は `/pstack:figure-it-out` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 07 `/figure-it-out` |
+| 何ができるか | 完了を観測できる条件を決め、小さな仮説検証を回し、判断の根拠を残す。 |
+| 使うとき | 専用プレイブックに収まらない問題で、進め方と合格条件から設計するとき。 |
+| 呼び出し方 | `/pstack:figure-it-out` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Figure it out は「自分で考えて解き明かす」。既存手順にぴったり当てはまらない問題を扱います。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/figure-it-out/SKILL.md) |
 
 ## 実演
 
-この実演では、CSVのdoneフラグが正しいか信じられない場面で検査方法を作る場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　中断したCSV整理で、完了と再処理を判断する方法を決める。
 
-1. /pstack:figure-it-out でフラグ方式と検査票・ハッシュ方式を比較する。
-2. 使い捨てのコピーでaの出力を改変する。
-3. 同じ改変に対する両方式の応答を読む。
+**実行する理由**　進捗フラグが残っていても、出力が壊れていれば再検査に戻せる判定が必要なためです。
+
+**実務での入力例**
+
+> `/pstack:figure-it-out` CSV整理の再開時に、完了フラグだけを信じていいか迷っています。
+>
+> 保存済みの検査結果を使い、出力ハッシュも見る案と比べてください。
+>
+> 原本や現在の出力は触らず、再処理に戻す条件をまとめてください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:figure-it-out 固定版の /figure-it-out を定義から実際に使います。教材CSVの復旧判断に、専用プレイブックの選択でなく、独自の工程と合格条件を示してください。参考結果は figure-controls.txt、入力コードは scripts/cleanup.py です。進捗フラグのみと、出力ハッシュ＋検査結果から判断する案を比べます。既に著者が別作業場所で採取した結果であることを明記し、汚れた出力を再検査に戻すのはどちらか実測から結論づけます。現在の out/ と data/ を触らず、判断の骨子を figure-outcome.md に1ファイルで保存して停止。
+
+:::
+
+### コマンド実行後の流れ
+
+![完了フラグと成果物の証拠が食い違う。フラグを見る。改変後もdoneの表示。出力を照合。ハッシュと検査結果を確認。暫定判断。同じaがstaleと分かる。](/images/pstack-blueprint/illustrations/topic-37-figure-it-out.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　CSVの復旧判断を比較する"] --> S2["2　実行保留で既存の証拠を読む"]
+    S2 --> S3["3　フラグとハッシュで判定結果を照合"]
+```
+
+1. **CSVの復旧判断を比較する。** `/pstack:figure-it-out` に、CSVの復旧判断を比較するよう依頼する。
+2. **実行保留で既存の証拠を読む。** Pythonの実行承認待ちで、Claude Codeは著者が用意した検査結果とコードから暫定判断をまとめる。
+3. **フラグとハッシュで判定結果を照合。** 既存の教材検査で、フラグと出力ハッシュの判定差を照合する。
 
 ### 実行結果
 
 フラグはdoneのまま、ハッシュ照合はstaleと判定した。
 
-## この章で追試する
+**当時の応答（抜粋）**
 
-使い捨ての作業フォルダーで実行します。ここでは、既存のファイルがあるだけでは完了と判断できず、検査票とのハッシュ不一致で状態が変わることを確認します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-printf 'done\n' > a.flag
-printf 'extra\n' >> out/a.csv
-cat a.flag
-python scripts/cleanup.py status
+```text
+- **結論は暫定です。** 汚れた出力を再検査に戻すのは、案B（出力ハッシュ＋検査結果）だと読めます。判定は INCONCLUSIVE です。
+- **案Aは汚れを見逃します。** `figure-controls.txt` は、フラグが `done` のまま `a` が `stale` になった状態を示しています。これは著者が別の作業場所で既に採取した結果で、私が測ったものではありません。
+- **案Bは戻す経路を持っています。** `scripts/cleanup.py` の `unit_state` は、ハッシュが受領票と一致し、かつ検査が通っているときだけ `done` を返します。それ以外は `run` が再生成と再検査に進みます。
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:figure-it-out を使ってください。目的は「CSVのdoneフラグが正しいか信じられない場面で検査方法を作る」です。/pstack:figure-it-out でフラグ方式と検査票・ハッシュ方式を比較する。入力、判断根拠、確認できた範囲を返してください。
-
-## 判断の要点
-
-未知の作業では、案を決める前に違いが観測できる小さな試行を作れる。
-
-## 教材ファイル
+検査票には元ファイルと出力のハッシュが入る。フラグだけの判定と同じ改変に対して比較した。
 
 :::details data/a.csv
 
@@ -312,5 +330,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[機能スキル「/figure-it-out」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/figure-it-out/SKILL.md)

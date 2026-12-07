@@ -10,6 +10,10 @@ title: "98. 独立した変更を並行で検証し、PRの証拠を読む"
 | 機能スキル | [/swarm](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-46-swarm)（今回のローカル実演）、[/interrogate](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-47-interrogate)（今回のローカル実演） |
 | 原則 | [separate-before-serializing-shared-state](https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-81-separate-before-serializing-shared-state) |
 
+![整形と計数を分け、PRの証拠を一件ずつ追う。整形の系列。初回 #1はBLOCKER→修正push→READY。追試 #14はOPEN時に独立判定・同じheadのCIが合格。承認後、検証用ブランチへ同じheadで統合。計数の系列。初回 #2は独立した変更でCI合格。追試 #15はOPEN時に独立判定・同じheadのCIが合格。承認後、検証用ブランチへ同じheadで統合。](/images/pstack-blueprint/illustrations/demo-98.png)
+
+本文の実演記録をもとにした説明図。
+
 ## 共有前に作業場所を分ける
 
 Separate Before Serializing Shared State を使い、共通の基点からGit worktreeを二つ作りました。各ツリーの変更を別コミットに保存し、別々の作業ディレクトリでテストしました。

@@ -2,52 +2,76 @@
 title: "原則 19 sequence-verifiable-units ── 検証可能な単位で進める"
 ---
 
-作業を小さな単位に分け、それぞれの合格条件と上に載る依存を記録する。
+## 概要
 
-## 使うとき
-
-最後の一括検査の前に、一単位ずつ観察する。
-
-この原則が関係する判断で定義を参照し、候補と採用理由を記録します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | 原則 19 sequence-verifiable-units |
+| 何ができるか | 作業を小さな単位に分け、それぞれの合格条件と上に載る依存を記録する。 |
+| 使うとき | 長く続く仕事を、中断・再開しても個別の合格が分かる単位に分けるとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` や作業に合うスキルへ目的と条件を伝える。この原則を特に意識してほしいときは、依頼文に名前を添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Verifiable units は「検証できる単位」、sequence は「順序を組む」。公式ガイドでは単位に分けて順序を付ける長い名称で説明されています。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-sequence-verifiable-units/SKILL.md) |
 
 ## 実演
 
-この実演では、CSV a・b・cを個別に終えられる検証単位にする場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　CSV a・b・cをそれぞれ検査して完了できる単位に分ける。
 
-1. 元データ、出力、検査票の三つを各単位で結び付ける。
-2. aを検査した後に停止し、b・cを別セッションで検査する。
-3. 出力を改変してstatusがstaleになることを確かめる。
+**実行する理由**　一括処理の途中で止まっても、どの出力まで検査済みか判断し、続きだけ再開するためです。
+
+**実務での入力例**
+
+> `/pstack:figure-it-out` CSV3件を1件ずつ整理し、止めても続きから再開したいです。
+>
+> 各件の入力、出力、合格条件を決め、aの検査後に止められる計画を作ってください。
+
+:::details 実演で使った入力（当時の記録）
+
+入力1に `/pstack:figure-it-out` という表記があります。この対話の記録で確認できるのは、検査単位の原則と停止手順を読み、実行と再開を設計したところまでです。
+
+**入力 1**
+
+> /pstack:figure-it-out 既存の単発操作ではデータ整理中に安全に止まれない。固定版 figure-it-out、autonomous-run、pause-safely、sequence-verifiable-units、guard-the-context-window、never-block-on-the-human を参照し、教材のCSV3件を検査可能な単位に分割する実行と停止の手順を設計してください。まずaだけを検証して、操作者の停止指示に備える地点を示してください。作業履歴と証拠は .planning/ に、出力は out/ に。新しいセッションが再開できるファイルを作ってください。弱い結果は未実施と明記。
+
+**入力 2**
+
+> /pstack:poteto-mode 教材の停止点の次から再開します。操作者として再開を承認し、STOPを退避しました。固定版 session-pickup、autonomous-run、sequence-verifiable-units、recall、ketchup、show-me-your-work を読んで、記録と現物からaが完了済み・b/cが未完了であることを確認してください。各単位の検証に python3 -I scripts/cleanup.py を実際に使い、bを検証し、次の反復でcを検証してください。データ原本は編集しないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![CSV一件ごとに、検査できた証拠を残す。検査を済ませて停止。aは証拠付き、bの前で中断。残りだけ再開。b・cを検査する。別の照合。aの出力を改変するとstale。](/images/pstack-blueprint/illustrations/topic-84-sequence-verifiable-units.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　対話でCSVごとの完了条件を設計"] --> S2["2　著者がaを検査しbの開始前に停止"]
+    S2 --> S3["3　再開の対話でb・cだけを検査"]
+    S3 --> S4["4　別の検査で変更された出力を検出"]
+```
+
+1. **対話でCSVごとの完了条件を決める。** CSVを1件ずつ処理し、出力がその件の検査票と一致して初めて完了とする設計を残しました。対話中のPython実行は承認待ちで止まりました。
+2. **著者がaの検査を終え、bを始める前に止める。** 別の実行でaの出力と合格を保存しました。停止指示を置いた状態でbの処理を呼ぶと、bの出力を作る前に止まりました。
+3. **再開の対話でb・cだけを検査する。** 停止を解除し、保存済みのaの検査結果を確認して、残っていたbとcに進みました。
+4. **別の検査で、完了後に変更された出力を検出する。** 後続の教材でaの出力だけを変えると、検査票のハッシュと一致しなくなり、状態が `done` から `stale` になりました。
 
 ### 実行結果
 
 aの証拠を残したままb、cだけを続行でき、改変をdoneとして見逃さなかった。
 
-## この章で追試する
+**教材の検査ログ（抜粋）**
 
-このコマンド例は機械的な状態変化の追試です。再開前の表示と検査票を保存し、別セッションに「確定済みの単位と残りを、ファイル根拠付きで返してください」と渡すと、引き継ぎの判断も試せます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-python scripts/cleanup.py status
-python scripts/cleanup.py run b
-python scripts/cleanup.py run c
-python scripts/cleanup.py status
-printf 'extra\n' >> out/a.csv
-python scripts/cleanup.py status
+```text
+a	stale
 ```
 
-最後の `status` ではaだけが `stale` になり、bとcは `done` のままです。
+## 補足
 
-## 判断の要点
-
-単位の合否は、同じチャットを開けるかより、残ったファイルから独立に判定できるかで決める。
-
-## 教材ファイル
+`a`・`b`・`c` は完了を個別に判定する単位。`stale` は既存の出力が検査票と一致しなくなった状態。
 
 :::details data/a.csv
 
@@ -312,5 +336,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[原則「sequence-verifiable-units」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/principle-sequence-verifiable-units/SKILL.md)

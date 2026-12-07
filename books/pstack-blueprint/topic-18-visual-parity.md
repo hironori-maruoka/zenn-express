@@ -2,23 +2,58 @@
 title: "プレイブック 10 Visual parity ── 表示の同等性"
 ---
 
-比較する画面の状態とスクリーンショットを先に固定し、同じ条件でピクセル差分を計算する。
+## 概要
 
-## 使うとき
-
-新しい案を選ぶ UI の試作は Prototype で扱う。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 10 Visual parity |
+| 何ができるか | 比較する画面の状態とスクリーンショットを先に固定し、同じ条件でピクセル差分を計算する。 |
+| 使うとき | 承認済みの見本があり、同じ画面条件で見た目を合わせたいとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Visual は「見た目」、parity は「同等であること」。見本と実際の描画をそろえる手順です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/visual-parity.md) |
 
 ## 実演
 
-この実演では、施設一覧を、承認済みの見本と同じ表示にする場面を扱います。
+### 実行環境
 
-### 操作
+Chromeで画面を2つの幅にそろえ、対応する画像の画素差を測定。
 
-1. 同じChromeで見本・旧版・修正版を780×440と360×660で撮る。
-2. RGBAの1成分でも違う画素を数える。
-3. 修正版が両画面で0になることを確認する。
+### コマンドの概要と意図
+
+**コマンド概要**　公共施設一覧を承認済みの画面見本に合わせる。
+
+**実行する理由**　同じ画面サイズの実ブラウザーで見比べ、見本とのずれを変更前後で確かめるためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 施設一覧の old.html を承認済みの reference.html に合わせてください。
+>
+> 見本や元の画面は残し、修正版を別ファイルにしてください。
+>
+> 同じ画面幅で撮影し、見本との差を報告してください。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 公共施設一覧 old.html を reference.html の承認済み表示へ揃えてください。固定版 Visual parity、typescript-best-practices、no-comments、subtract-before-you-add、minimize-reader-load の定義を使用してください。元の2ファイルを保存し、修正版は new.html に置きます。見本は書き換えず、実ブラウザーでの厳密なピクセル比較が使えなければ外部検証待ちとしてください。facilities.ts は型を明示し、コメントは可能なら独立査読を使って必要な例外も見てください。
+
+:::
+
+### コマンド実行後の流れ
+
+![同じ画面幅で撮り、見本との違いを測る。旧版 360×660。見本と188,867画素が相違。同じ寸法で照合。見た目の判断を画素比較へ。修正版 360×660。見本との相違0画素。](/images/pstack-blueprint/illustrations/topic-18-visual-parity.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　Claude Codeが表示の差を直す"] --> S2["2　著者が同じ2種類の幅で撮影"]
+    S2 --> S3["3　見本と修正版の画素差を測る"]
+```
+
+1. **Claude Codeが表示の差を直す。** Claude Codeが見本と旧版を照合し、表示を合わせる変更を作る。対話環境ではChromeを実行できなかった。
+2. **著者が同じ2種類の幅で撮影。** 著者が同じChromeで見本・旧版・修正版を780×440と360×660で撮影する。
+3. **見本と修正版の画素差を測る。** 同じ寸法の画像で画素差を数え、修正版が両方で0になることを確認する。
 
 ### 実行結果
 
@@ -26,25 +61,18 @@ title: "プレイブック 10 Visual parity ── 表示の同等性"
 
 ![360×660で見本との差が0になった画面](/images/pstack-blueprint/ch92/new-360.png)
 
-## この章で追試する
+**既存の実行ログ（抜粋）**
 
-画像比較には Python と Pillow を使います。Chromeで同じ倍率の画面を固定し、見本 reference.html と修正版 new.html を360×660で撮影して、同じ場所に reference-360.png と new-360.png を保存します。780×440でもファイル名を変えて同様に比較します。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python pixel-diff.py reference-360.png new-360.png
+```text
+old-780 246607
+new-780 0
+old-360 188867
+new-360 0
 ```
 
-画像を撮る前に `python -m pip install Pillow` で比較ツールの依存を入れます。ChromeでHTMLを開き、DevToolsのデバイスツールバーを有効にします。`Responsive` を選び、幅と高さを `360×660` にします。デバイスツールバーのメニューでDPRの設定を表示し、`1` にします。ページのズームは100%に戻し、すべて同じChrome・OS・フォントで撮ります。DevToolsのコマンドメニュー（Windowsでは `Ctrl+Shift+P`）から `Capture screenshot` を選び、表示領域だけをPNGとして保存します。`780×440` に設定し直し、同じ手順を繰り返します。
+## 補足
 
-比較は `python pixel-diff.py reference-360.png old-360.png` と `python pixel-diff.py reference-360.png new-360.png`。780の2組も同様です。旧版は差が出ることを確認するための入力、修正版は差が0になるかを調べる入力です。
-
-## 判断の要点
-
-HTMLが同じというCIの証拠と、実画像の見た目が同じという証拠は用途が異なる。
-
-## 教材ファイル
+`old.html` は修正前、`reference.html` は承認済みの見本。
 
 :::details reference.html
 
@@ -84,5 +112,3 @@ print(sum(a != b for a, b in zip(left.getdata(), right.getdata())))
 ```
 
 :::
-
-[プレイブック「Visual parity」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/visual-parity.md)

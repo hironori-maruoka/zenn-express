@@ -2,54 +2,69 @@
 title: "スキル 11 /recall ── 判断の記録を探す"
 ---
 
-過去の会話や作業履歴から、依頼に関係する決定と根拠を絞る。
+## 概要
 
-## 使うとき
-
-現状と残作業をまとめて渡すなら /ketchup。
-
-Claude Codeの入口名は `/pstack:recall` です。登録や権限で実行方法が変わるときはアダプターを確認します。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | スキル 11 `/recall` |
+| 何ができるか | 過去の会話や作業履歴から、依頼に関係する決定と根拠を絞る。 |
+| 使うとき | 前の作業で何を決めたか、どの証拠に基づくかを探すとき。 |
+| 呼び出し方 | `/pstack:recall` に続けて依頼内容を伝える。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Recall は「思い出す・呼び戻す」。以前の決定を記録から見つける操作です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/recall/SKILL.md) |
 
 ## 実演
 
-この実演では、CSV作業で決めたaの扱いとbを止めた理由を探す場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　中断の判断を元の作業記録から探して確認する。
 
-1. /pstack:recall に「aの完了とbの残りを決めた記録」と入力する。
-2. 再開ノートと判断TSVを調べる。
-3. 記録の時刻と操作を実際の検査結果に突き合わせる。
+**実行する理由**　再開する人が、なぜaを完了にし、どの条件でbを止めたかを推測で埋めずに済むようにするためです。
+
+**実務での入力例**
+
+> `/pstack:recall` 前回、なぜCSV aを完了とし、bは止めたのですか。
+>
+> 判断ログと出力を照合して、その理由と根拠ファイルを教えてください。
+
+実演で記録された呼び出しは `/pstack:poteto-mode` です。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:poteto-mode 教材の停止点の次から再開します。操作者として再開を承認し、STOPを退避しました。固定版 session-pickup、autonomous-run、sequence-verifiable-units、recall、ketchup、show-me-your-work を読んで、記録と現物からaが完了済み・b/cが未完了であることを確認してください。各単位の検証に python3 -I scripts/cleanup.py を実際に使い、bを検証し、次の反復でcを検証してください。データ原本は編集しないでください。
+
+:::
+
+### コマンド実行後の流れ
+
+![停止時の判断を、元の検査票までたどる。覚えていた状況。aで停止したと引き継ぎ。原記録を探す。aの検査完了、bの前で停止。時刻を訂正。元の記録と訂正の両方を残す。](/images/pstack-blueprint/illustrations/topic-41-recall.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　再開の対話からrecallを参照"] --> S2["2　停止の判断とaの検査完了を探す"]
+    S2 --> S3["3　原記録との時刻のずれを訂正"]
+```
+
+1. **再開の対話からrecallを参照。** `/pstack:poteto-mode` で再開を依頼し、Claude Codeが `recall` の定義を読む。
+2. **停止の判断とaの検査完了を探す。** 再開メモと判断ログから、`a` の検査完了と `b` を止めた判断を探す。
+3. **原記録との時刻のずれを訂正。** 検査票と時刻を照合し、手入力の時刻にずれがあった箇所を後から訂正する。
 
 ### 実行結果
 
 aの検査完了とbの前で止めた事実が見つかった。時刻入力のずれは履歴を残して訂正した。
 
-## この章で追試する
+**記録から抜粋（必要な項目を表示）**
 
-このコマンド例は機械的な状態変化の追試です。再開前の表示と検査票を保存し、別セッションに「確定済みの単位と残りを、ファイル根拠付きで返してください」と渡すと、引き継ぎの判断も試せます。
-
-教材ファイルは末尾に掲載しています。見出しのパスで保存してください。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-python scripts/cleanup.py status
-python scripts/cleanup.py run b
-python scripts/cleanup.py run c
-python scripts/cleanup.py status
+```text
+selftest 4件合格、a=12:10:53Z、b開始前に停止75、途中ファイルなし
+再開指示12:12:06.816Z、status 12:12:32.222Z、基準照合12:12:35.546Z
 ```
 
-Claude Codeに渡す入力例です。
+## 補足
 
-> /pstack:recall を使ってください。目的は「CSV作業で決めたaの扱いとbを止めた理由を探す」です。/pstack:recall に「aの完了とbの残りを決めた記録」と入力する。入力、判断根拠、確認できた範囲を返してください。
-
-`records/handoff.md` は停止時の再開ノートを短く組み直したものです。`records/decisions.tsv` は実行記録の抜粋、二つのJSONは当時の検査票です。 最初は再開ノートとTSVだけを渡し「bを検査した時刻はいつか。確定に足りない根拠も示してください」と依頼します。次に `rg -n ts records/b.verify.json records/c.verify.json` で検査票の時刻を出し、bの手入力 `12:22:00Z` と照合します。証拠が指すbの検査は `12:12:33Z`（日本時間21:12:33）です。
-
-## 判断の要点
-
-過去の結論に加え、その結論を確かめ直せるファイルと時刻を受け取る。
-
-## 教材ファイル
+再開メモと検査票を時刻・ファイル根拠の確認に使った。
 
 :::details records/c.verify.json
 
@@ -428,5 +443,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[機能スキル「/recall」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/recall/SKILL.md)

@@ -2,48 +2,81 @@
 title: "プレイブック 19 Pause safely ── 安全に停止する"
 ---
 
-明示指示で書き込みを止め、再開に必要なWIPと未解決事項を残す。
+## 概要
 
-## 使うとき
-
-作業の状態を調べて再開する場面は Session pickup。
-
-作業の目的を伝え、`/pstack:poteto-mode` が該当する手順を選んだことを、参照したファイルと実行記録から確かめます。 [Claude Code対応](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/docs/harness/claude-code.md)
+| 項目 | 内容 |
+| --- | --- |
+| 名称・分類 | プレイブック 19 Pause safely |
+| 何ができるか | 明示指示で書き込みを止め、再開に必要なWIPと未解決事項を残す。 |
+| 使うとき | 途中で止める指示があり、成果と再開に必要な情報を安全に残すとき。 |
+| 呼び出し方 | `/pstack:poteto-mode` に目的と条件を伝える。Poteto modeが依頼に合うプレイブックを選ぶ。手順が決まっていれば、その名前も添えられる。 [共通の起動手順](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E8%A9%A6%E3%81%99%E5%89%8D%E3%81%AB) |
+| 名称の意味・語源 | Pause safely は「安全に一時停止する」。停止位置と再開に必要な証拠を残す手順です。 |
+| 公式リポジトリ | [cursor/plugins](https://github.com/cursor/plugins) · [固定版の定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/pause-safely.md) |
 
 ## 実演
 
-この実演では、CSVの整理を安全な区切りで中断する場面を扱います。
+### コマンドの概要と意図
 
-### 操作
+**コマンド概要**　進行中のCSV整理を、再開できる状態で止める。
 
-1. aを検査して完了を保存する。
-2. .planning/STOP を置き、bを実行する。
-3. 終了コード、aの証拠、bの途中ファイルを確認する。
+**実行する理由**　中断で一部だけ書いた出力を完了扱いにせず、検査済みのものから先へ再開するためです。
+
+**実務での入力例**
+
+> `/pstack:poteto-mode` 今はCSV aの検査中です。安全な区切りで止めてください。
+>
+> aを検査まで終えられるなら完了させ、次のbは始めないでください。
+>
+> 途中の変更は必要なら手元のWIPコミットにまとめ、pushはしないでください。
+>
+> 検査済みの出力と、再開時の最初の作業をメモに残してください。
+
+初回に渡した入力には `/pstack:figure-it-out` が含まれます。この対話で確認できたのは、停止手順の定義を読んで再開地点を設計したところまでです。
+
+:::details 実演で使った入力（当時の記録）
+
+> /pstack:figure-it-out 既存の単発操作ではデータ整理中に安全に止まれない。固定版 figure-it-out、autonomous-run、pause-safely、sequence-verifiable-units、guard-the-context-window、never-block-on-the-human を参照し、教材のCSV3件を検査可能な単位に分割する実行と停止の手順を設計してください。まずaだけを検証して、操作者の停止指示に備える地点を示してください。作業履歴と証拠は .planning/ に、出力は out/ に。新しいセッションが再開できるファイルを作ってください。弱い結果は未実施と明記。
+
+:::
+
+### コマンド実行後の流れ
+
+以下は当時の実演と、その後に別途行った検査の記録です。
+
+![途中データを作らず、bの手前で止まる。aが合格。out/a.csvを保存。次の開始前。STOPを検出、終了コード75。bは待機。bの途中ファイルはなし。](/images/pstack-blueprint/illustrations/topic-27-pause-safely.png)
+
+本文の実演記録をもとにした説明図。
+
+```mermaid
+flowchart TD
+    S1["1　対話で安全な停止点を設計"] --> S2["2　著者がCSV aの検査を完了"]
+    S2 --> S3["3　STOPを検出しbは開始前に停止"]
+    S3 --> S4["4　検査済みのaと途中ファイルの有無を確認"]
+```
+
+1. **対話で安全な停止点を設計。** Claude Codeが停止条件を設計する。教材のPython実行が承認待ちになり、このセッションでは検査を実行できなかった。
+2. **著者がCSV aの検査を完了。** 著者が別の実行でaを検査し、完了を保存する。
+3. **STOPを検出しbは開始前に停止。** `.planning/STOP` を置いてbの処理を起動する。停止指示が検出され、bの検査単位は始まらない。
+4. **検査済みのaと途中ファイルの有無を確認。** 終了コード、aの証拠、bの途中ファイルを確認する。
 
 ### 実行結果
 
-bの開始前に終了コード75で停止し、bの途中ファイルは作られなかった。aの完了は残った。
+著者が別の実行で確認した停止結果です。bの開始前に終了コード75で停止し、bの途中ファイルは作られなかった。aの完了は残った。
 
-## この章で追試する
+**既存の実行ログ（抜粋）**
 
-末尾の教材ファイルを見出しの相対パスで新しい作業フォルダーへ保存します。
-
-```bash
-python scripts/cleanup.py baseline
-python scripts/cleanup.py run a
-printf stop > .planning/STOP
-python scripts/cleanup.py run b
-printf 'exit=%s\n' "$?"
-python scripts/cleanup.py status
+```text
+a: VERIFIED -> out/a.csv
+STOPPED at before-start for unit b; nothing half-written; rerun to resume
+a	done
+b	pending
+STOP	requested
+4bbca79 Checkpoint verified unit a after explicit stop
 ```
 
-停止して渡した記録では、aは検査済み、bとcは未着手、次に直すのはbのcountの先頭空白です。停止時点のコミットは `4bbca79`。`records/stop-checkpoint.txt` で終了結果、残作業、元CSVの照合を確認できます。自分で止める場合も、次の担当がここから始められるよう同じ4項目を残します。
+## 補足
 
-## 判断の要点
-
-中断してよい地点は、どの成果と証拠が残るかで決める。
-
-## 教材ファイル
+教材の `.planning/STOP` は停止指示の目印。終了コード75はこの教材が停止を表すために使う。
 
 :::details records/stop-checkpoint.txt
 
@@ -334,5 +367,3 @@ if __name__ == "__main__":
 ```
 
 :::
-
-[プレイブック「Pause safely」の固定版定義](https://github.com/cursor/plugins/blob/4d5593ed7f5d978ab643800443aad3d8c131d289/pstack/skills/poteto-mode/playbooks/pause-safely.md)
