@@ -14,7 +14,10 @@ AIに「この不具合を直して」と頼んで差分が返ってきたとし
 
 ## pstackの機能地図
 
-![pstack v0.15.49の機能地図。依頼から完了までの流れ、22のプレイブック、35の機能スキル、24の原則、導入・運用・拡張を示す図](/images/pstack-blueprint/feature-map.png)
+[![pstack v0.15.49の機能地図。依頼から完了までの流れ、22のプレイブック、35の機能スキル、24の原則、導入・運用・拡張を示す図](/images/pstack-blueprint/feature-map.png)](https://hironori-maruoka.github.io/zenn-express/pstack-blueprint/)
+
+[全体地図を開く](https://hironori-maruoka.github.io/zenn-express/pstack-blueprint/) · [原則24件の一覧から選ぶ](https://hironori-maruoka.github.io/zenn-express/pstack-blueprint/#principles)
+
 *開発の手順と分担を使い回し、余分なコードを抑え、成果を実行の証拠で確かめる。*
 
 :::details 機能地図の詳細をテキストで読む

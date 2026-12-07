@@ -2,6 +2,12 @@
 title: "第1部　pstackの全体像"
 ---
 
+[![pstack v0.15.49の機能地図。依頼から完了までの流れ、22のプレイブック、35の機能スキル、24の原則、導入・運用・拡張を示す図](/images/pstack-blueprint/feature-map.png)](https://hironori-maruoka.github.io/zenn-express/pstack-blueprint/)
+
+[全体地図を開く](https://hironori-maruoka.github.io/zenn-express/pstack-blueprint/) · [原則24件の一覧から選ぶ](https://hironori-maruoka.github.io/zenn-express/pstack-blueprint/#principles)
+
+地図の右列で原則名を選ぶと、対応する解説と実演の章が開きます。
+
 **pstackは、AIに開発を任せる手順・分担・判断・確かめ方を再利用するための仕組みです。** 目標だけを渡すと各依頼で進め方を組み立てる必要があります。pstackを使うと、どの手順を選んだか、誰が何を確かめたかを成果と一緒に追えます。
 
 - 第1部では、三つの分類と開発全体での働きを概観します。 [pstackの全体像](https://zenn.dev/h_m/books/pstack-blueprint/viewer/pstack-map)
