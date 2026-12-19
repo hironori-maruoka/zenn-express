@@ -2,7 +2,7 @@
 title: "エンジニアが本気でAI漫画を40話連載したら、仕様駆動にたどり着いた。仕様駆動制作の威力と限界"
 emoji: "🏹"
 type: "idea"
-topics: ["codex", "生成ai", "仕様駆動開発", "漫画"]
+topics: ["codex", "生成ai", "仕様駆動開発", "画像生成", "漫画"]
 published: false
 ---
 
