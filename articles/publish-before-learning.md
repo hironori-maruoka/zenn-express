@@ -35,7 +35,7 @@ Elad Gilは[「AI 10X in 2027」](https://blog.eladgil.com/p/ai-10x-in-2027)で�
 
 @[card](https://zenn.dev/h_m/books/pstack-blueprint)
 
-この本は、辞書のように調べたい項目から読める。先に全体像をつかんでおけば、どの章を引けばよいか見当がつく。そこで、入門編として全6回の動画教材もAIと一緒に作った。
+[第1章のアイコン目次](https://zenn.dev/h_m/books/pstack-blueprint/viewer/theory#%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%E7%9B%AE%E6%AC%A1)では、やりたいことから該当する章を探せる。先に全体像をつかんでおけば、どの章を引けばよいか見当がつく。そこで、入門編として全6回の動画教材もAIと一緒に作った。
 
 YouTubeで毎日16時に1本ずつ公開している。執筆時点で視聴できるのは2日目までだ。
 
