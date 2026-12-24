@@ -88,119 +88,77 @@ title: "第1部　pstackの全体像とアイコン目次"
 [依頼の整理](#導入と依頼の整理) / [履歴と進捗](#仕組み・履歴・進捗) / [設計と分担](#設計・分担・レビュー)
 [実装と文章](#実装と文章) / [計測と検証](#計測と検証) / [運用と改善](#運用と継続改善)
 
-上段はCursor、下段はClaude Codeのコマンドです。
-
 #### 導入と依頼の整理
 
-| 手順を選ぶ |
-| :---: |
-| [![S01　手順を選ぶ（第31章）](/images/pstack-icon-index/s01-poteto-mode.png =240x198)/poteto-mode](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-31-poteto-mode>) |
-| `/pstack:poteto-mode` |
-
-| 役割別にモデルを選ぶ | 使い方を知る |
-| :---: | :---: |
-| [![S02　役割別にモデルを選ぶ（第32章）](/images/pstack-icon-index/s02-setup-pstack.png =240x198)/setup-pstack](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-32-setup-pstack>) | [![S03　使い方を知る（第33章）](/images/pstack-icon-index/s03-poteto-help.png =240x198)/poteto-help](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-33-poteto-help>) |
-| `/pstack:setup-pstack` | `/pstack:poteto-help` |
+| 手順を選ぶ | 役割別にモデルを選ぶ | 使い方を知る |
+| :---: | :---: | :---: |
+| [![S01　手順を選ぶ（第31章）](/images/pstack-icon-index/s01-poteto-mode.png =200x165)/poteto-mode](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-31-poteto-mode>) | [![S02　役割別にモデルを選ぶ（第32章）](/images/pstack-icon-index/s02-setup-pstack.png =200x165)/setup-pstack](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-32-setup-pstack>) | [![S03　使い方を知る（第33章）](/images/pstack-icon-index/s03-poteto-help.png =200x165)/poteto-help](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-33-poteto-help>) |
 
 | AIの理解を確かめる | 依頼を具体化する |
 | :---: | :---: |
 | [![S04　AIの理解を確かめる（第34章）](/images/pstack-icon-index/s04-in-your-own-words.png =240x198)/in-your-own-words](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-34-in-your-own-words>) | [![S05　依頼を具体化する（第35章）](/images/pstack-icon-index/s05-sharpen.png =240x198)/sharpen](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-35-sharpen>) |
-| `/pstack:in-your-own-words` | `/pstack:sharpen` |
 
 | 問いを立て直す | 新しい手順を組み立てる |
 | :---: | :---: |
 | [![S06　問いを立て直す（第36章）](/images/pstack-icon-index/s06-reframe.png =240x198)/reframe](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-36-reframe>) | [![S07　新しい手順を組み立てる（第37章）](/images/pstack-icon-index/s07-figure-it-out.png =240x198)/figure-it-out](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-37-figure-it-out>) |
-| `/pstack:reframe` | `/pstack:figure-it-out` |
 
 #### 仕組み・履歴・進捗
 
-| 処理の流れを追う | 実装の理由を探る |
-| :---: | :---: |
-| [![S08　処理の流れを追う（第38章）](/images/pstack-icon-index/s08-how.png =240x198)/how](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-38-how>) | [![S09　実装の理由を探る（第39章）](/images/pstack-icon-index/s09-why.png =240x198)/why](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-39-why>) |
-| `/pstack:how` | `/pstack:why` |
+| 処理の流れを追う | 実装の理由を探る | 仕組みを教わる |
+| :---: | :---: | :---: |
+| [![S08　処理の流れを追う（第38章）](/images/pstack-icon-index/s08-how.png =200x165)/how](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-38-how>) | [![S09　実装の理由を探る（第39章）](/images/pstack-icon-index/s09-why.png =200x165)/why](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-39-why>) | [![S10　仕組みを教わる（第40章）](/images/pstack-icon-index/s10-teach.png =200x165)/teach](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-40-teach>) |
 
-| 仕組みを教わる | 過去の判断を探す |
-| :---: | :---: |
-| [![S10　仕組みを教わる（第40章）](/images/pstack-icon-index/s10-teach.png =240x198)/teach](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-40-teach>) | [![S11　過去の判断を探す（第41章）](/images/pstack-icon-index/s11-recall.png =240x198)/recall](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-41-recall>) |
-| `/pstack:teach` | `/pstack:recall` |
-
-| 進捗をつかむ | 進捗を動画にする |
-| :---: | :---: |
-| [![S12　進捗をつかむ（第42章）](/images/pstack-icon-index/s12-ketchup.png =240x198)/ketchup](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-42-ketchup>) | [![S13　進捗を動画にする（第43章）](/images/pstack-icon-index/s13-ketchup-video.png =240x198)/ketchup-video](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-43-ketchup-video>) |
-| `/pstack:ketchup` | `/pstack:ketchup-video` |
+| 過去の判断を探す | 進捗をつかむ | 進捗を動画にする |
+| :---: | :---: | :---: |
+| [![S11　過去の判断を探す（第41章）](/images/pstack-icon-index/s11-recall.png =200x165)/recall](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-41-recall>) | [![S12　進捗をつかむ（第42章）](/images/pstack-icon-index/s12-ketchup.png =200x165)/ketchup](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-42-ketchup>) | [![S13　進捗を動画にする（第43章）](/images/pstack-icon-index/s13-ketchup-video.png =200x165)/ketchup-video](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-43-ketchup-video>) |
 
 #### 設計・分担・レビュー
 
-| 構造を設計する | 複数の案を競わせる |
-| :---: | :---: |
-| [![S14　構造を設計する（第44章）](/images/pstack-icon-index/s14-architect.png =240x198)/architect](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-44-architect>) | [![S15　複数の案を競わせる（第45章）](/images/pstack-icon-index/s15-arena.png =240x198)/arena](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-45-arena>) |
-| `/pstack:architect` | `/pstack:arena` |
-
-| 作業を分担する |
-| :---: |
-| [![S16　作業を分担する（第46章）](/images/pstack-icon-index/s16-swarm.png =240x198)/swarm](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-46-swarm>) |
-| `/pstack:swarm` |
+| 構造を設計する | 複数の案を競わせる | 作業を分担する |
+| :---: | :---: | :---: |
+| [![S14　構造を設計する（第44章）](/images/pstack-icon-index/s14-architect.png =200x165)/architect](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-44-architect>) | [![S15　複数の案を競わせる（第45章）](/images/pstack-icon-index/s15-arena.png =200x165)/arena](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-45-arena>) | [![S16　作業を分担する（第46章）](/images/pstack-icon-index/s16-swarm.png =200x165)/swarm](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-46-swarm>) |
 
 | 反証を探す | 影響範囲を調べる |
 | :---: | :---: |
 | [![S17　反証を探す（第47章）](/images/pstack-icon-index/s17-interrogate.png =240x198)/interrogate](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-47-interrogate>) | [![S18　影響範囲を調べる（第48章）](/images/pstack-icon-index/s18-blast-radius.png =240x198)/blast-radius](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-48-blast-radius>) |
-| `/pstack:interrogate` | `/pstack:blast-radius` |
 
 #### 実装と文章
 
 | 先に失敗するテストを書く | 型で誤りを防ぐ |
 | :---: | :---: |
 | [![S19　先に失敗するテストを書く（第49章）](/images/pstack-icon-index/s19-tdd.png =240x198)/tdd](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-49-tdd>) | [![S20　型で誤りを防ぐ（第50章）](/images/pstack-icon-index/s20-typescript-best-practices.png =240x198)/typescript-best-practices](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-50-typescript-best-practices>) |
-| `/pstack:tdd` | `/pstack:typescript-best-practices` |
 
 | コメントを見直す | 冗長な表現を削る |
 | :---: | :---: |
 | [![S21　コメントを見直す（第51章）](/images/pstack-icon-index/s21-no-comments.png =240x198)/no-comments](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-51-no-comments>) | [![S22　冗長な表現を削る（第52章）](/images/pstack-icon-index/s22-unslop.png =240x198)/unslop](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-52-unslop>) |
-| `/pstack:no-comments` | `/pstack:unslop` |
 
 | 平易に言い直す | 読み手に合わせて書く |
 | :---: | :---: |
 | [![S23　平易に言い直す（第53章）](/images/pstack-icon-index/s23-bro.png =240x198)/bro](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-53-bro>) | [![S24　読み手に合わせて書く（第54章）](/images/pstack-icon-index/s24-technical-writing.png =240x198)/technical-writing](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-54-technical-writing>) |
-| `/pstack:bro` | `/pstack:technical-writing` |
 
 #### 計測と検証
 
-| 測定条件を点検する |
-| :---: |
-| [![S25　測定条件を点検する（第55章）](/images/pstack-icon-index/s25-benchmark-checklist.png =240x198)/benchmark-checklist](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-55-benchmark-checklist>) |
-| `/pstack:benchmark-checklist` |
-
-| 状態の変化を図にする |
-| :---: |
-| [![S26　状態の変化を図にする（第56章）](/images/pstack-icon-index/s26-statechart.png =240x198)/statechart](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-56-statechart>) |
-| `/pstack:statechart` |
+| 測定条件を点検する | 状態の変化を図にする |
+| :---: | :---: |
+| [![S25　測定条件を点検する（第55章）](/images/pstack-icon-index/s25-benchmark-checklist.png =240x198)/benchmark-checklist](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-55-benchmark-checklist>) | [![S26　状態の変化を図にする（第56章）](/images/pstack-icon-index/s26-statechart.png =240x198)/statechart](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-56-statechart>) |
 
 | 動作確認の手順を作る | 動作確認の手順を直す |
 | :---: | :---: |
 | [![S27　動作確認の手順を作る（第57章）](/images/pstack-icon-index/s27-create-verification-skill.png =240x198)/create-verification-skill](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-57-create-verification-skill>) | [![S28　動作確認の手順を直す（第58章）](/images/pstack-icon-index/s28-maintain-verification-skill.png =240x198)/maintain-verification-skill](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-58-maintain-verification-skill>) |
-| `/pstack:create-verification-skill` | `/pstack:maintain-verification-skill` |
 
 | 形式検証の手順を作る | 形式検証の手順を直す |
 | :---: | :---: |
 | [![S29　形式検証の手順を作る（第59章）](/images/pstack-icon-index/s29-create-formal-verification-skill.png =240x198)/create-formal-verification-skill](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-59-create-formal-verification-skill>) | [![S30　形式検証の手順を直す（第60章）](/images/pstack-icon-index/s30-maintain-formal-verification-skill.png =240x198)/maintain-formal-verification-skill](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-60-maintain-formal-verification-skill>) |
-| `/pstack:create-formal-verification-skill` | `/pstack:maintain-formal-verification-skill` |
 
 #### 運用と継続改善
 
-| 自分の作業を定型化する |
-| :---: |
-| [![S31　自分の作業を定型化する（第61章）](/images/pstack-icon-index/s31-automate-me.png =240x198)/automate-me](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-61-automate-me>) |
-| `/pstack:automate-me` |
-
-| 仕事を振り返る | ミスの再発を防ぐ |
-| :---: | :---: |
-| [![S32　仕事を振り返る（第62章）](/images/pstack-icon-index/s32-reflect.png =240x198)/reflect](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-62-reflect>) | [![S33　ミスの再発を防ぐ（第63章）](/images/pstack-icon-index/s33-correct.png =240x198)/correct](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-63-correct>) |
-| `/pstack:reflect` | `/pstack:correct` |
+| 自分の作業を定型化する | 仕事を振り返る | ミスの再発を防ぐ |
+| :---: | :---: | :---: |
+| [![S31　自分の作業を定型化する（第61章）](/images/pstack-icon-index/s31-automate-me.png =200x165)/automate-me](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-61-automate-me>) | [![S32　仕事を振り返る（第62章）](/images/pstack-icon-index/s32-reflect.png =200x165)/reflect](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-62-reflect>) | [![S33　ミスの再発を防ぐ（第63章）](/images/pstack-icon-index/s33-correct.png =200x165)/correct](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-63-correct>) |
 
 | ボットの操作画面を作る | 判断の根拠を残す |
 | :---: | :---: |
 | [![S34　ボットの操作画面を作る（第64章）](/images/pstack-icon-index/s34-make-bot-ui.png =240x198)/make-bot-ui](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-64-make-bot-ui>) | [![S35　判断の根拠を残す（第65章）](/images/pstack-icon-index/s35-show-me-your-work.png =240x198)/show-me-your-work](<https://zenn.dev/h_m/books/pstack-blueprint/viewer/topic-65-show-me-your-work>) |
-| `/pstack:make-bot-ui` | `/pstack:show-me-your-work` |
 
 [アイコン目次に戻る](#アイコン目次)
 
